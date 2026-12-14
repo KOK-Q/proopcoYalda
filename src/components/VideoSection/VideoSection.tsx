@@ -60,7 +60,7 @@ export function VideoSection() {
                 aria-label={videoCopy.playLabel}
                 className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 transition-opacity duration-250 hover:opacity-95"
               >
-                <span className="flex size-16 items-center justify-center rounded-full bg-primary text-text-primary shadow-[0_8px_28px_rgba(156,54,62,0.25)] transition-colors duration-250 hover:bg-primary-hover">
+                <span className="flex size-16 items-center justify-center rounded-full bg-linear-to-t from-[#4C2120] to-[#B34850] text-text-primary">
                   <Play className="size-7 fill-current ms-0.5" aria-hidden="true" />
                 </span>
                 {hint && (
