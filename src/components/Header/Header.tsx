@@ -14,6 +14,7 @@ const navItems = [
 export function Header() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("#top");
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     const syncHash = () => {
@@ -23,6 +24,13 @@ export function Header() {
     syncHash();
     window.addEventListener("hashchange", syncHash);
     return () => window.removeEventListener("hashchange", syncHash);
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
@@ -50,7 +58,14 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-transparent">
+    <header
+      className={[
+        "sticky top-0 z-50 transition-[background-color,backdrop-filter,border-color] duration-300",
+        scrolled || open
+          ? "border-b border-white/5 bg-[#111113]/75 backdrop-blur-md"
+          : "border-b border-transparent bg-transparent",
+      ].join(" ")}
+    >
       <div className={`${containerYalda} flex h-[72px] items-center justify-between md:h-[88px]`}>
 
         <nav
