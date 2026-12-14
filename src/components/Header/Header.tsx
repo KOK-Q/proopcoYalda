@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
+import { containerYalda } from "@/lib/ui";
 
 const navItems = [
   { label: "خانه", href: "#top" },
@@ -50,7 +51,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 bg-transparent">
-      <div className="container-yalda flex h-[72px] items-center justify-between md:h-[88px]">
+      <div className={`${containerYalda} flex h-[72px] items-center justify-between md:h-[88px]`}>
 
         <nav
           aria-label="ناوبری اصلی"
@@ -93,7 +94,7 @@ export function Header() {
         <div className="border-t border-border bg-bg-secondary/95 backdrop-blur-md md:hidden">
           <nav
             aria-label="ناوبری موبایل"
-            className="container-yalda flex flex-col gap-5 py-6"
+            className={`${containerYalda} flex flex-col gap-5 py-6`}
           >
             {navItems.map((item) => (
               <a

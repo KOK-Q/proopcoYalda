@@ -2,6 +2,8 @@
 
 import { Play } from "lucide-react";
 import { useState } from "react";
+import { containerYalda } from "@/lib/ui";
+import { cn } from "@/lib/utils";
 
 /** Video section copy — edit these strings. */
 const videoCopy = {
@@ -21,7 +23,10 @@ export function VideoSection() {
       {/* dir=ltr so desktop columns are physical left/right (video | text) */}
       <div
         dir="ltr"
-        className="container-yalda grid items-center gap-6 md:gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-16"
+        className={cn(
+          containerYalda,
+          "grid items-center gap-6 md:gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-16",
+        )}
       >
         {/* Text — above video on mobile; physical right on desktop */}
         <div dir="rtl" className="order-1 px-1 text-right lg:order-2 lg:px-0">

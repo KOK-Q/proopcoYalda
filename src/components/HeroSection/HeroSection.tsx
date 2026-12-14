@@ -1,4 +1,6 @@
 import { Sparkles } from "lucide-react";
+import { btnPrimary } from "@/lib/ui";
+import { cn } from "@/lib/utils";
 
 /** Hero copy — edit these strings. */
 const hero = {
@@ -87,9 +89,9 @@ export function HeroSection() {
           {hero.description}
         </p>
 
-        <a href={hero.cta.href} className="btn-primary-yalda mt-7 md:mt-8">
-          {hero.cta.label}
+        <a href={hero.cta.href} className={cn(btnPrimary, "mt-7 md:mt-8")}>
           <Sparkles className="size-5 text-gold-light" aria-hidden="true" />
+          {hero.cta.label}
         </a>
       </div>
     </section>

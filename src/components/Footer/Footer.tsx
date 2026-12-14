@@ -1,5 +1,7 @@
 import Image from "next/image";
 import { PlayCircle, Send, Clapperboard } from "lucide-react";
+import { containerYalda } from "@/lib/ui";
+import { cn } from "@/lib/utils";
 
 /** Instagram logo — inherits color via `currentColor`. */
 function InstagramIcon({ className }: { className?: string }) {
@@ -67,7 +69,13 @@ const footer = {
 export function Footer() {
   return (
     <footer className="mt-auto border-t border-border">
-      <div className="container-yalda flex min-h-0 flex-col items-center gap-5 py-7 text-center md:min-h-[120px] md:flex-row md:items-center md:justify-between md:gap-8 md:py-8 md:text-start">
+      <div
+        className={cn(
+          containerYalda,
+          "flex min-h-0 flex-col items-center gap-5 py-7 text-center",
+          "md:min-h-[120px] md:flex-row md:items-center md:justify-between md:gap-8 md:py-8 md:text-start",
+        )}
+      >
         <div className="flex flex-col items-center gap-2 md:items-start">
           <a href="#top" aria-label="پراپکو" className="inline-block">
             <Image

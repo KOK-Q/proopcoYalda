@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"
+     fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Yalda traditional star ornament</title>
+  <desc id="desc">A delicate eight-point Persian-inspired geometric floral star, with no background.</desc>
+  <g stroke="#DDA06E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Eight pointed petals -->
+    <path d="M80 13
+             C87 31 94 38 112 45
+             C94 52 87 59 80 77
+             C73 59 66 52 48 45
+             C66 38 73 31 80 13Z"/>
+    <path d="M147 80
+             C129 87 122 94 115 112
+             C108 94 101 87 83 80
+             C101 73 108 66 115 48
+             C122 66 129 73 147 80Z"/>
+    <path d="M80 147
+             C73 129 66 122 48 115
+             C66 108 73 101 80 83
+             C87 101 94 108 112 115
+             C94 122 87 129 80 147Z"/>
+    <path d="M13 80
+             C31 73 38 66 45 48
+             C52 66 59 73 77 80
+             C59 87 52 94 45 112
+             C38 94 31 87 13 80Z"/>
+
+    <!-- Interwoven inner diamond petals -->
+    <path d="M80 28 L96 64 L132 80 L96 96 L80 132 L64 96 L28 80 L64 64Z"
+          opacity=".9"/>
+    <path d="M80 43 L91 69 L117 80 L91 91 L80 117 L69 91 L43 80 L69 69Z"
+          opacity=".75"/>
+
+    <!-- Fine inner rosette -->
+    <path d="M80 57
+             C85 68 92 75 103 80
+             C92 85 85 92 80 103
+             C75 92 68 85 57 80
+             C68 75 75 68 80 57Z"/>
+    <circle cx="80" cy="80" r="5.5" fill="#DDA06E" stroke="none"/>
+  </g>
+</svg>
