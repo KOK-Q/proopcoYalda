@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { Sparkles } from "lucide-react";
+import { SparkleIcon } from "@/components/SparkleIcon";
 import { StarOrnament } from "@/components/StarOrnament";
 import { pickFortune, type Fortune } from "@/lib/fortunes";
 import { btnFortune, btnPrimary, containerYalda } from "@/lib/ui";
@@ -115,10 +115,7 @@ export function FortuneSection() {
                 onClick={() => draw(fortune?.id)}
                 className={cn(btnPrimary, btnFortune, "mt-6 md:mt-7")}
               >
-                <Sparkles
-                  className="size-4 shrink-0 text-gold-light"
-                  aria-hidden="true"
-                />
+                <SparkleIcon className="size-7" />
                 {fortuneCopy.cta}
               </button>
             </div>

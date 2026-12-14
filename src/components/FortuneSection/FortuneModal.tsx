@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { RefreshCw, Share2, X } from "lucide-react";
+import { Share2, X } from "lucide-react";
+import { SparkleIcon } from "@/components/SparkleIcon";
 import type { Fortune } from "@/lib/fortunes";
 import { btnFortune, btnPrimary, btnSecondary } from "@/lib/ui";
 import { cn } from "@/lib/utils";
@@ -124,7 +125,7 @@ export function FortuneModal({
             onClick={onRedraw}
             className={cn(btnPrimary, btnFortune)}
           >
-            <RefreshCw className="size-4 text-gold-light" aria-hidden="true" />
+            <SparkleIcon className="size-4" />
             {modalCopy.redraw}
           </button>
           <button
