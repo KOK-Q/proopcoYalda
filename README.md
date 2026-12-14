@@ -21,10 +21,8 @@ docker compose up -d --build  # serves http://localhost:3000
 `next.config.ts` sets `output: "standalone"`, so the image runs Next's minimal `server.js`
 with only the traced dependencies.
 
-- `API_BASE_URL` and `API_TIMEOUT_MS` are read at **runtime**: change `.env`, then `docker compose up -d`.
 - `NEXT_PUBLIC_*` values are inlined at **build time** (passed as build args): change `.env`, then rebuild with `--build`.
 - Set `PORT` in `.env` to publish on a different host port.
-- Auth cookies are `Secure` in production, so serve the container behind HTTPS (a reverse proxy) for the login flow to work.
 
 Without compose:
 

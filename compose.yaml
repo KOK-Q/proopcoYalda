@@ -4,10 +4,6 @@ services:
       context: .
       # Client-side settings are baked in at build time — rebuild after changing them
       args:
-        NEXT_PUBLIC_OTP_LENGTH: ${NEXT_PUBLIC_OTP_LENGTH:-5}
-        NEXT_PUBLIC_OTP_RESEND_SECONDS: ${NEXT_PUBLIC_OTP_RESEND_SECONDS:-120}
-        # Empty falls back to ^09\d{9}$ in src/lib/festival.ts
-        NEXT_PUBLIC_PHONE_PATTERN: ${NEXT_PUBLIC_PHONE_PATTERN:-}
         NEXT_PUBLIC_DASHBOARD_URL: ${NEXT_PUBLIC_DASHBOARD_URL:-https://proop.co/user}
     image: proopco-event
     restart: unless-stopped
@@ -19,19 +15,12 @@ services:
       - traefik.http.routers.event.middlewares=auth
       - traefik.http.middlewares.auth.basicauth.users=admin:$$apr1$$ITH2POvE$$Au02WIGKplmoGyFqbz08P/
       - traefik.http.services.event.loadbalancer.server.port=3000
-      # Sticky sessions — pin each visitor to one replica so per-instance state
-      # (the in-memory proop `/me` identity cache, etc.) stays consistent when we
-      # scale `web` to multiple containers. Traefik sets its own routing cookie;
-      # `secure`+`httponly` since we serve HTTPS-only and JS never needs to read it.
       - traefik.http.services.event.loadbalancer.sticky.cookie=true
       - traefik.http.services.event.loadbalancer.sticky.cookie.name=proopco_lb
       - traefik.http.services.event.loadbalancer.sticky.cookie.secure=true
       - traefik.http.services.event.loadbalancer.sticky.cookie.httponly=true
       - traefik.http.services.event.loadbalancer.sticky.cookie.samesite=lax
       - traefik.docker.network=proxy
-    environment:
-      API_BASE_URL: ${API_BASE_URL:-https://proop.co/api}
-      API_TIMEOUT_MS: ${API_TIMEOUT_MS:-30000}
     networks:
       - proxy
 
