@@ -2,9 +2,6 @@ services:
   web:
     build:
       context: .
-      # Client-side settings are baked in at build time — rebuild after changing them
-      args:
-        NEXT_PUBLIC_DASHBOARD_URL: ${NEXT_PUBLIC_DASHBOARD_URL:-https://proop.co/user}
     image: proopco-event
     restart: unless-stopped
     labels:

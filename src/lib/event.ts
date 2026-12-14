@@ -3,7 +3,7 @@
  */
 
 export const event = {
-  name: "همایش پراپکو",
+  name: "شب یلدا | پراپکو",
   description:
-    "One day, one room, and the people turning hard problems into shipped products. Join builders, founders, and product teams at Proop Summit 2026.",
+    "یلدا را با پراپکو جشن بگیرید؛ ویدیوی ویژه و فال حافظ برای شب چله.",
 } as const;

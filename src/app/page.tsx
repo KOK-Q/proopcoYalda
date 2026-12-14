@@ -1,9 +1,7 @@
 import { Header } from "@/components/Header/Header";
 import { HeroSection } from "@/components/HeroSection/HeroSection";
-import { PropInfo } from "@/components/PropInfo/PropInfo";
-import { FreeChallenge } from "@/components/FreeChallenge/FreeChallenge";
-import { About } from "@/components/About/About";
-import { Support } from "@/components/Support/Support";
+import { VideoSection } from "@/components/VideoSection/VideoSection";
+import { FortuneSection } from "@/components/FortuneSection/FortuneSection";
 import { Footer } from "@/components/Footer/Footer";
 
 export default function Home() {
@@ -12,10 +10,8 @@ export default function Home() {
       <Header />
       <main className="flex-1">
         <HeroSection />
-        <PropInfo />
-        <FreeChallenge />
-        <About />
-        <Support />
+        <VideoSection />
+        <FortuneSection />
       </main>
       <Footer />
     </>

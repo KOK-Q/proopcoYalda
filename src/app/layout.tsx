@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Poppins, Vazirmatn } from "next/font/google";
+import { Geist_Mono, Vazirmatn } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { event } from "@/lib/event";
@@ -7,27 +7,6 @@ import { event } from "@/lib/event";
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
-});
-
-// Landing font stack: Poppins → Peyda → YekanBakh → Vazirmatn → Tahoma
-// (assembled in globals.css). Fallback adjustment is off on the local fonts
-// so Persian glyphs fall through the stack instead of hitting Arial.
-const poppins = Poppins({
-  variable: "--font-poppins",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-});
-
-const peyda = localFont({
-  variable: "--font-peyda",
-  adjustFontFallback: false,
-  src: [
-    { path: "./fonts/peyda/PeydaWeb-Regular.woff", weight: "400" },
-    { path: "./fonts/peyda/PeydaWeb-Medium.woff", weight: "500" },
-    { path: "./fonts/peyda/PeydaWeb-SemiBold.woff", weight: "600" },
-    { path: "./fonts/peyda/PeydaWeb-Bold.woff", weight: "700" },
-    { path: "./fonts/peyda/PeydaWeb-ExtraBold.woff", weight: "800" },
-  ],
 });
 
 const yekanBakh = localFont({
@@ -40,8 +19,7 @@ const yekanBakh = localFont({
   ],
 });
 
-// Poppins limited to 0-9, prepended to the other stacks so every number
-// renders in Poppins whatever font the surrounding text uses.
+// Poppins limited to 0-9, prepended where digits appear in mono stacks.
 const poppinsDigits = localFont({
   variable: "--font-poppins-digits",
   adjustFontFallback: false,
@@ -59,13 +37,14 @@ const poppinsDigits = localFont({
 const vazirmatn = Vazirmatn({
   variable: "--font-vazirmatn",
   subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: `${event.name}`,
+  title: event.name,
   description: event.description,
   openGraph: {
-    title: `${event.name}`,
+    title: event.name,
     description: event.description,
     type: "website",
   },
@@ -74,10 +53,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
-      className={`${geistMono.variable} ${poppins.variable} ${peyda.variable} ${yekanBakh.variable} ${poppinsDigits.variable} ${vazirmatn.variable} h-full antialiased`}
+      lang="fa"
+      dir="rtl"
+      className={`${geistMono.variable} ${yekanBakh.variable} ${poppinsDigits.variable} ${vazirmatn.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );
 }

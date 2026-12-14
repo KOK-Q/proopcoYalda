@@ -1,30 +1,116 @@
+"use client";
+
 import Image from "next/image";
+import { useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
 
-/**
- * Sticky site header. Stays pinned to the top of the viewport while scrolling
- * (`sticky top-0`) and sits above page content (`z-50`) with a translucent,
- * blurred background. Layout is a simple `justify-between` row:
- * text on the left, logo on the right. 22px side padding (`px-[22px]`).
- */
+const navItems = [
+  { label: "خانه", href: "#top" },
+  { label: "ویدیو یلدا", href: "#yalda-video" },
+  { label: "فال یلدا", href: "#yalda-fortune" },
+] as const;
+
 export function Header() {
-  return (
-    <header className="sticky top-0 z-50 bg-navbar backdrop-blur-md">
-      <nav className="flex h-16 w-full items-center justify-between px-5.5">
-        <span dir="rtl" className="text-xs font-extrabold text-muted sm:text-sm">
-          چرا حرفه‌ای‌ها در بازارهای مالی ضرر می‌کنند؟
-        </span>
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("#top");
 
-        <a href="#top" aria-label="Home">
+  useEffect(() => {
+    const syncHash = () => {
+      const hash = window.location.hash || "#top";
+      setActive(hash);
+    };
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  const linkClass = (href: string) => {
+    const isActive = active === href;
+    return [
+      "relative pb-3 text-[14px] font-medium text-text-primary transition-colors duration-250",
+      "hover:text-gold-light",
+      isActive
+        ? "after:absolute after:bottom-0 after:left-1/2 after:h-0.5 after:w-8 after:-translate-x-1/2 after:rounded-full after:bg-gold"
+        : "",
+    ].join(" ");
+  };
+
+  return (
+    <header className="sticky top-0 z-50 bg-transparent">
+      <div className="container-yalda flex h-[72px] items-center justify-between md:h-[88px]">
+
+        <nav
+          aria-label="ناوبری اصلی"
+          className="hidden items-center gap-10 md:flex"
+        >
+          {navItems.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              onClick={() => setActive(item.href)}
+              className={linkClass(item.href)}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <a href="#top" aria-label="پراپکو" className="shrink-0">
           <Image
             src="/logo-type.svg"
-            alt="Proop"
-            width={133}
+            alt="PROOP.CO"
+            width={160}
             height={36}
             priority
-            className="h-6 w-auto sm:h-9"
+            className="h-auto w-[132px] md:w-[160px]"
           />
         </a>
-      </nav>
+
+        <button
+          type="button"
+          className="flex size-11 items-center justify-center rounded-xl text-text-primary transition-colors hover:text-gold-light md:hidden"
+          aria-label={open ? "بستن منو" : "باز کردن منو"}
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+        >
+          {open ? <X className="size-6" /> : <Menu className="size-6" />}
+        </button>
+      </div>
+
+      {open && (
+        <div className="border-t border-border bg-bg-secondary/95 backdrop-blur-md md:hidden">
+          <nav
+            aria-label="ناوبری موبایل"
+            className="container-yalda flex flex-col gap-5 py-6"
+          >
+            {navItems.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => {
+                  setActive(item.href);
+                  setOpen(false);
+                }}
+                className={linkClass(item.href)}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+      )}
     </header>
   );
 }

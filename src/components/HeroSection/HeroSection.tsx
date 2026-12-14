@@ -1,63 +1,96 @@
-import { ArrowLeft } from "lucide-react";
-import { HeroStage } from "./HeroStage";
+import { Sparkles } from "lucide-react";
 
 /** Hero copy — edit these strings. */
 const hero = {
-  eyebrow: "اسپانسر انحصاری همایش پارسیان بورس", // placeholder — the centered text under the logo boxes
-  title: "مسیر پراپ تریدینگ را با پراپکو شروع کنید",
+  line1: "شب یلدا با",
+  highlight: "پراپکو",
+  line2: "گرم‌تر از همیشه",
   description:
-    "در چالش رایگان پراپکو شرکت کنید و با تجربه پراپ تریدینگ آشنایی بیشتری از این فضا پیدا کنید.",
-  primaryCta: { label: "چالش رایگان", href: "#free-challenge" },
-  secondaryCta: { label: "پراپ چیست؟", href: "#prop-info" },
-  time: "چهارشنبه 6 آبان 1405",
-  location: "مشهد هتل بین‌المللی میثاق"
+    "در بلندترین شب سال، ویدیوی ویژه یلدا را ببینید و با فال حافظ، نیت شب چله را روشن کنید.",
+  cta: { label: "گرفتن فال یلدا", href: "#yalda-fortune" },
 };
+
+function Ornament() {
+  return (
+    <svg
+      width="72"
+      height="28"
+      viewBox="0 0 72 28"
+      fill="none"
+      aria-hidden="true"
+      className="text-gold"
+    >
+      <path
+        d="M4 14h18M50 14h18"
+        stroke="currentColor"
+        strokeWidth="1"
+        strokeLinecap="round"
+        opacity="0.7"
+      />
+      <circle cx="36" cy="14" r="5.5" stroke="currentColor" strokeWidth="1.2" />
+      <circle cx="36" cy="14" r="2" fill="currentColor" />
+      <path
+        d="M28 8c2.5 2 5.5 3 8 3s5.5-1 8-3M28 20c2.5-2 5.5-3 8-3s5.5 1 8 3"
+        stroke="currentColor"
+        strokeWidth="1"
+        strokeLinecap="round"
+        opacity="0.55"
+      />
+    </svg>
+  );
+}
+
+function CurvedLines() {
+  return (
+    <svg
+      className="pointer-events-none absolute inset-x-0 bottom-0 h-24 w-full text-burgundy md:h-28"
+      viewBox="0 0 1200 120"
+      fill="none"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M0 80C200 40 400 110 600 70C800 30 1000 90 1200 55"
+        stroke="currentColor"
+        strokeWidth="1"
+        opacity="0.45"
+      />
+      <path
+        d="M0 100C220 55 420 115 620 85C820 55 1020 105 1200 75"
+        stroke="currentColor"
+        strokeWidth="1"
+        opacity="0.28"
+      />
+    </svg>
+  );
+}
 
 export function HeroSection() {
   return (
-    <section id="top" dir="rtl" className="hero relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 opacity-60" />
-      <HeroStage />
-      <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-center px-5.5 pb-20 pt-16 text-center sm:pt-24">
-        {/* Floating logo boxes */}
-       
+    <section
+      id="top"
+      className="relative flex min-h-[380px] flex-col items-center overflow-hidden px-5 pb-14 pt-7 md:min-h-[420px] md:px-16 md:pb-16 md:pt-6"
+    >
+      <CurvedLines />
 
-        {/* Centered text — pulled up over the empty lower part of the stage */}
-        <div className="relative z-10 -mt-30 flex items-center justify-center gap-1 text-gold sm:-mt-28">
-          <span className="h-px w-8 bg-linear-to-r from-transparent to-gold/60 sm:w-12" />
-          <p className="text-sm font-medium">{hero.eyebrow}</p>
-          <span className="h-px w-8 bg-linear-to-l from-transparent to-gold/60 sm:w-12" />
-        </div>
+      <div className="relative z-10 mx-auto flex w-full max-w-[720px] flex-col items-center text-center">
+        <Ornament />
 
-        {/* Title */}
-        <h1 className="mt-4 text-3xl font-bold leading-10 lg:leading-20 tracking-tight text-title sm:text-5xl w-62 lg:w-full height-2">
-          {hero.title}
+        <h1 className="mt-6 text-[32px] leading-[1.5] font-bold text-text-primary md:mt-7 md:text-[48px] md:leading-[1.45]">
+          {hero.line1}{" "}
+          <span className="text-primary">{hero.highlight}</span>
+          <br />
+          {hero.line2}
         </h1>
 
-        {/* Description */}
-        <p className="mt-5 max-w-xl leading-relaxed text-muted text-sm">
+        <p className="mt-5 max-w-2xl text-[16px] leading-[1.9] font-normal text-text-secondary md:mt-6 md:text-[20px]">
           {hero.description}
         </p>
 
-        {/* Buttons — in RTL the first child sits on the right */}
-        <div dir="rtl" className="mt-8 flex w-full items-center gap-2">
-          <a
-            href={hero.primaryCta.href}
-            className="font-button group inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-gold-2 px-6 py-3.5 text-base font-bold text-[#100e09] transition-transform hover:-translate-y-0.5"
-          >
-            {hero.primaryCta.label}
-            <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" />
-          </a>
-          <a
-            href={hero.secondaryCta.href}
-            className="font-button inline-flex min-w-0 flex-1 items-center justify-center rounded-2xl border border-[rgba(185,162,120,0.5)] bg-transparent px-3 py-3.5 text-base font-bold text-[#D6BD90] transition-colors hover:bg-[rgba(185,162,120,0.1)]"
-          >
-            {hero.secondaryCta.label}
-          </a>
-        </div>
-
-        {/* Time & location */}
-        <p className="mt-6 font-mono text-[11px] text-muted">{`${hero.time.trim()}·${hero.location.trim()}`}</p>
+        <a href={hero.cta.href} className="btn-primary-yalda mt-7 md:mt-8">
+          {hero.cta.label}
+          <Sparkles className="size-5 text-gold-light" aria-hidden="true" />
+        </a>
       </div>
     </section>
   );
