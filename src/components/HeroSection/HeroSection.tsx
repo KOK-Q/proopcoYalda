@@ -1,4 +1,5 @@
 import { Sparkles } from "lucide-react";
+import { StarOrnament } from "@/components/StarOrnament";
 import { btnPrimary } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
@@ -12,56 +13,111 @@ const hero = {
   cta: { label: "گرفتن فال یلدا", href: "#yalda-fortune" },
 };
 
-function Ornament() {
-  return (
-    <svg
-      width="72"
-      height="28"
-      viewBox="0 0 72 28"
-      fill="none"
-      aria-hidden="true"
-      className="text-gold"
-    >
-      <path
-        d="M4 14h18M50 14h18"
-        stroke="currentColor"
-        strokeWidth="1"
-        strokeLinecap="round"
-        opacity="0.7"
-      />
-      <circle cx="36" cy="14" r="5.5" stroke="currentColor" strokeWidth="1.2" />
-      <circle cx="36" cy="14" r="2" fill="currentColor" />
-      <path
-        d="M28 8c2.5 2 5.5 3 8 3s5.5-1 8-3M28 20c2.5-2 5.5-3 8-3s5.5 1 8 3"
-        stroke="currentColor"
-        strokeWidth="1"
-        strokeLinecap="round"
-        opacity="0.55"
-      />
-    </svg>
-  );
-}
-
+/**
+ * Hero waves — exact structure from proopco_yalda_full_landing_page.html
+ * Left: fold wash + plain red stroke (no shadow)
+ * Right: blurred shadow + thin stroke + secondary thin stroke
+ */
 function CurvedLines() {
+  // Whole left wave shifted up ~4px
+  const leftWave =
+    "M1 184C120 228 166 289 267 330C296 342 326 354 455 382";
+  const rightWave =
+    "M612 401C690 374 750 333 818 302C884 273 952 267 1024 272";
+  const rightWaveSoft =
+    "M612 416C696 394 764 364 832 351C900 338 966 346 1024 359";
+  // Fold wash sits ABOVE the left wave — bottom edge is the exact reverse of leftWave
+  const leftFold =
+    "M0 28C80 96 140 226 240 286C300 326 380 361 455 382C326 354 296 342 267 330C166 289 120 228 1 184Z";
+
   return (
     <svg
-      className="pointer-events-none absolute inset-x-0 bottom-0 h-24 w-full text-burgundy md:h-28"
-      viewBox="0 0 1200 120"
-      fill="none"
+      className="pointer-events-none absolute inset-0 z-0 h-full w-full"
+      viewBox="0 0 1024 438"
       preserveAspectRatio="none"
       aria-hidden="true"
     >
+      <defs>
+        <linearGradient
+          id="heroFold"
+          x1="0"
+          y1="0"
+          x2="300"
+          y2="350"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#54252B" stopOpacity="0.16" />
+          <stop offset="1" stopColor="#54252B" stopOpacity="0" />
+        </linearGradient>
+        {/* Left wave fades out toward the button (right end of the path) */}
+        <linearGradient
+          id="heroWaveLeft"
+          x1="1"
+          y1="184"
+          x2="455"
+          y2="382"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#8A303A" stopOpacity="0.9" />
+          <stop offset="0.55" stopColor="#8A303A" stopOpacity="0.55" />
+          <stop offset="0.82" stopColor="#8A303A" stopOpacity="0.18" />
+          <stop offset="1" stopColor="#8A303A" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient
+          id="heroWaveRight"
+          x1="620"
+          y1="400"
+          x2="1024"
+          y2="270"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#762D35" stopOpacity="0" />
+          <stop offset="0.65" stopColor="#963740" stopOpacity="0.65" />
+          <stop offset="1" stopColor="#963740" stopOpacity="0.72" />
+        </linearGradient>
+        <filter
+          id="heroBlur"
+          x="-10%"
+          y="-100%"
+          width="120%"
+          height="300%"
+        >
+          <feGaussianBlur stdDeviation="7" />
+        </filter>
+      </defs>
+
+      {/* Soft left fold wash — clipped to sit above the red line */}
+      <path d={leftFold} fill="url(#heroFold)" />
+
+      {/* Left wave: red line that fades near the button */}
       <path
-        d="M0 80C200 40 400 110 600 70C800 30 1000 90 1200 55"
-        stroke="currentColor"
-        strokeWidth="1"
-        opacity="0.45"
+        d={leftWave}
+        stroke="url(#heroWaveLeft)"
+        strokeWidth="1.25"
+        fill="none"
+      />
+
+      {/* Right wave: blur shadow + thin line + secondary line */}
+      <path
+        d={rightWave}
+        stroke="#8A303A"
+        strokeOpacity="0.2"
+        strokeWidth="9"
+        filter="url(#heroBlur)"
+        fill="none"
       />
       <path
-        d="M0 100C220 55 420 115 620 85C820 55 1020 105 1200 75"
-        stroke="currentColor"
+        d={rightWave}
+        stroke="url(#heroWaveRight)"
+        strokeWidth="1.3"
+        fill="none"
+      />
+      <path
+        d={rightWaveSoft}
+        stroke="#762D35"
+        strokeOpacity="0.35"
         strokeWidth="1"
-        opacity="0.28"
+        fill="none"
       />
     </svg>
   );
@@ -71,12 +127,12 @@ export function HeroSection() {
   return (
     <section
       id="top"
-      className="relative flex min-h-[380px] flex-col items-center overflow-hidden px-5 pb-14 pt-7 md:min-h-[420px] md:px-16 md:pb-16 md:pt-6"
+      className="relative flex min-h-[420px] flex-col items-center overflow-hidden px-5 pb-24 pt-7 md:min-h-[480px] md:px-16 md:pb-28 md:pt-6"
     >
       <CurvedLines />
 
       <div className="relative z-10 mx-auto flex w-full max-w-[720px] flex-col items-center text-center">
-        <Ornament />
+        <StarOrnament tone="red" />
 
         <h1 className="mt-6 text-[32px] leading-[1.5] font-bold text-text-primary md:mt-7 md:text-[48px] md:leading-[1.45]">
           {hero.line1}{" "}

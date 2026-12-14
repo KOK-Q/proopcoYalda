@@ -57,7 +57,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       dir="rtl"
       className={`${geistMono.variable} ${yekanBakh.variable} ${poppinsDigits.variable} ${vazirmatn.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-dvh flex-col text-text-primary">
+        {children}
+      </body>
     </html>
   );
 }

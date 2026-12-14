@@ -68,7 +68,7 @@ const footer = {
 
 export function Footer() {
   return (
-    <footer className="mt-auto border-t border-border">
+    <footer className="relative z-10 mt-auto border-t border-border bg-transparent">
       <div
         className={cn(
           containerYalda,
