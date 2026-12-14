@@ -21,10 +21,21 @@ export function StarOrnament({
   tone = "gold",
 }: StarOrnamentProps) {
   const starSize = size === "sm" ? "size-8" : "size-10";
-  const lineClass = tone === "red" ? "bg-primary/80" : "bg-burgundy";
+  // Fortune (gold): thicker gold streaks matching the icon. Hero (red): thin primary.
+  const lineColor =
+    tone === "red" ? "var(--color-primary-token)" : "var(--color-gold-token)";
+  const lineThickness = tone === "gold" ? "h-0.5" : "h-px";
+  // 90deg = left → right. Bright beside the star, transparent at outer tips.
+  const lineLeftStyle = {
+    backgroundImage: `linear-gradient(90deg, transparent 0%, color-mix(in oklab, ${lineColor} 90%, transparent) 100%)`,
+  } as const;
+  const lineRightStyle = {
+    backgroundImage: `linear-gradient(90deg, color-mix(in oklab, ${lineColor} 90%, transparent) 0%, transparent 100%)`,
+  } as const;
 
   return (
     <div
+      dir="ltr"
       className={cn(
         "flex items-center justify-center",
         withLines ? "gap-2 md:gap-3" : "",
@@ -33,7 +44,10 @@ export function StarOrnament({
       aria-hidden="true"
     >
       {withLines && (
-        <span className={cn("block h-px w-9 md:w-16", lineClass)} />
+        <span
+          className={cn("block w-9 md:w-16", lineThickness)}
+          style={lineLeftStyle}
+        />
       )}
 
       {tone === "red" ? (
@@ -61,7 +75,10 @@ export function StarOrnament({
       )}
 
       {withLines && (
-        <span className={cn("block h-px w-9 md:w-16", lineClass)} />
+        <span
+          className={cn("block w-9 md:w-16", lineThickness)}
+          style={lineRightStyle}
+        />
       )}
     </div>
   );
