@@ -91,8 +91,39 @@
   --color-text-secondary-token: #b9aaa3;
   --color-text-muted-token: #88655f;
 
-  /* Gradients (used via Tailwind arbitrary values / body base) */
-  --gradient-page: linear-gradient(135deg, #111113 0%, #171216 55%, #1f1317 100%);
+  /*
+   * Full-landing atmosphere — same texture from hero through footer.
+   * Applied on .page-atmosphere which stretches with page height (no viewport crop).
+   */
+  --gradient-page: linear-gradient(
+    180deg,
+    #111113 0%,
+    #131014 18%,
+    #171216 45%,
+    #1a1317 72%,
+    #1f1317 100%
+  );
+  --gradient-page-haze: radial-gradient(
+      ellipse 120% 40% at 50% 0%,
+      rgba(76, 33, 32, 0.26) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse 90% 35% at 20% 45%,
+      rgba(76, 33, 32, 0.14) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 90% 35% at 80% 70%,
+      rgba(121, 38, 45, 0.12) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 100% 40% at 50% 100%,
+      rgba(76, 33, 32, 0.2) 0%,
+      transparent 55%
+    );
+
   --gradient-primary: linear-gradient(135deg, #9c363e 0%, #762d2d 100%);
   --gradient-gold: linear-gradient(135deg, #e8b88c 0%, #dda06e 100%);
   --gradient-card: linear-gradient(145deg, #1f1317 0%, #171216 100%);
@@ -141,15 +172,17 @@
   html {
     scroll-behavior: smooth;
     @apply font-sans;
+    height: 100%;
+    background-color: var(--color-bg-token);
   }
 
   body {
     margin: 0;
     direction: rtl;
-    background: var(--gradient-page);
-    background-color: var(--color-bg-token);
-    color: var(--color-text-primary-token);
     min-height: 100%;
+    min-height: 100dvh;
+    color: var(--color-text-primary-token);
+    background-color: var(--color-bg-token);
   }
 
   h1,
@@ -169,6 +202,18 @@
     background: var(--color-primary-token);
     color: var(--color-text-primary-token);
   }
+}
+
+/* Stretches with page content — same look behind hero, fortune, and footer */
+.page-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--color-bg-token);
+  background-image: var(--gradient-page-haze), var(--gradient-page);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {

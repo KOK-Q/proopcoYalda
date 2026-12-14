@@ -6,14 +6,17 @@ import { Footer } from "@/components/Footer/Footer";
 
 export default function Home() {
   return (
-    <>
+    <div className="relative flex min-h-dvh flex-col">
+      {/* Full-page texture — grows with content, no viewport crop */}
+      <div className="page-atmosphere" aria-hidden="true" />
+
       <Header />
-      <main className="flex-1">
+      <main className="relative z-10 flex-1">
         <HeroSection />
         <VideoSection />
         <FortuneSection />
       </main>
       <Footer />
-    </>
+    </div>
   );
 }
