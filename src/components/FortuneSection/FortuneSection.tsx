@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { useCallback, useState } from "react";
 import { Sparkles } from "lucide-react";
+import { StarOrnament } from "@/components/StarOrnament";
 import { pickFortune, type Fortune } from "@/lib/fortunes";
 import { btnFortune, btnPrimary, containerYalda } from "@/lib/ui";
 import { cn } from "@/lib/utils";
@@ -89,21 +89,7 @@ export function FortuneSection() {
               dir="rtl"
               className="flex flex-col items-center text-center"
             >
-              <div
-                className="mb-4 flex w-full items-center justify-center gap-2 md:mb-5 md:gap-3"
-                aria-hidden="true"
-              >
-                <span className="block h-px w-9 bg-burgundy md:w-16" />
-                <Image
-                  src="/yalda-star-ornament.svg"
-                  alt=""
-                  width={40}
-                  height={40}
-                  unoptimized
-                  className="size-8 object-contain md:size-10"
-                />
-                <span className="block h-px w-9 bg-burgundy md:w-16" />
-              </div>
+              <StarOrnament className="mb-4 w-full md:mb-5" />
 
               <h2
                 className={cn(
