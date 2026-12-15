@@ -22,6 +22,23 @@ function useIsClient() {
   return useSyncExternalStore(subscribeNoop, () => true, () => false);
 }
 
+const MOBILE_MAX_MQ = "(max-width: 767px)";
+
+function subscribeMobileMd(onStoreChange: () => void) {
+  const mq = window.matchMedia(MOBILE_MAX_MQ);
+  mq.addEventListener("change", onStoreChange);
+  return () => mq.removeEventListener("change", onStoreChange);
+}
+
+/** True below Tailwind `md` (768px) — used to swap fortune art mobile vs desktop. */
+function useIsMobileLayout() {
+  return useSyncExternalStore(
+    subscribeMobileMd,
+    () => window.matchMedia(MOBILE_MAX_MQ).matches,
+    () => true,
+  );
+}
+
 const modalCopy = {
   headlineLead: "فال شما",
   headlineAccent: "در شب یلدا",
@@ -32,7 +49,7 @@ const modalCopy = {
 };
 
 const poemLineClass =
-  "w-full min-w-0 max-w-full text-center break-words text-[#3a2418] [overflow-wrap:anywhere] text-[length:clamp(1.125rem,8.4cqi,1.65rem)] leading-[1.22] md:text-[length:clamp(1.6rem,7cqi,2.35rem)] md:leading-[1.5]";
+  "w-full min-w-0 max-w-full text-center break-words text-[#3a2418] [overflow-wrap:anywhere] text-[length:clamp(1.35rem,10cqi,1.95rem)] leading-[1.28] md:text-[length:clamp(1.6rem,7cqi,2.35rem)] md:leading-[1.5]";
 
 /** Soft gold sparkles orbiting the redraw star. */
 const REDRAW_SPARKLES = [
@@ -98,57 +115,79 @@ function RedrawStarBurst() {
 }
 
 function OpenFortuneBook({ fortune }: { fortune: Fortune }) {
+  const isMobile = useIsMobileLayout();
   const mid = Math.ceil(fortune.verses.length / 2);
   const rightPage = fortune.verses.slice(0, mid);
   const leftPage = fortune.verses.slice(mid);
 
   return (
     <div className="@container relative mx-auto w-full">
-      <img
-        src="/open-divan-hafez.png"
-        alt="دیوان حافظ باز"
-        width={1024}
-        height={682}
-        className="h-auto w-full object-contain drop-shadow-[0_24px_24px_rgba(0,0,0,0.48)]"
-        decoding="async"
-        fetchPriority="high"
-      />
+      {isMobile ? (
+        <img
+          key="fortune-scroll"
+          src="/fortune-scroll-v4.png"
+          alt="طومار فال"
+          width={819}
+          height={545}
+          className="h-auto w-full object-contain drop-shadow-[0_24px_24px_rgba(0,0,0,0.48)]"
+          decoding="async"
+          fetchPriority="high"
+        />
+      ) : (
+        <img
+          key="fortune-book"
+          src="/open-divan-hafez.png"
+          alt="دیوان حافظ باز"
+          width={1024}
+          height={682}
+          className="h-auto w-full object-contain drop-shadow-[0_24px_24px_rgba(0,0,0,0.48)]"
+          decoding="async"
+          fetchPriority="high"
+        />
+      )}
 
-      {/* Poem overlays — Iran Nastaliq, packed toward the book gutter */}
+      {/* Poem overlays — Iran Nastaliq */}
       <div
         dir="ltr"
         className="poem-nastaliq pointer-events-none absolute inset-0 overflow-hidden"
         aria-hidden="true"
       >
-        {/* Visual right page — hug the left edge of this page (toward spine) */}
-        <div
-          className={cn(
-            "absolute top-[11%] right-[15%] bottom-[23%] left-[52%]",
-            "flex min-h-0 flex-col items-center justify-center gap-[0.12em] overflow-hidden px-1",
-            "md:top-[12%] md:right-[17%] md:bottom-[23%] md:left-[51%] md:gap-[0.2em] md:px-0 md:pl-0",
-          )}
-        >
-          {rightPage.map((line, index) => (
-            <p key={`${fortune.id}-r-${index}`} className={poemLineClass}>
-              {line}
-            </p>
-          ))}
-        </div>
-
-        {/* Visual left page — hug the right edge of this page (toward spine) */}
-        <div
-          className={cn(
-            "absolute top-[11%] right-[52%] bottom-[23%] left-[15%]",
-            "flex min-h-0 flex-col items-center justify-center gap-[0.12em] overflow-hidden px-1",
-            "md:top-[12%] md:right-[51%] md:bottom-[23%] md:left-[17%] md:gap-[0.2em] md:px-0 md:pl-0",
-          )}
-        >
-          {leftPage.map((line, index) => (
-            <p key={`${fortune.id}-l-${index}`} className={poemLineClass}>
-              {line}
-            </p>
-          ))}
-        </div>
+        {isMobile ? (
+          <div className="absolute inset-[14%_12%_20%_12%] flex min-h-0 flex-col items-center justify-center gap-[0.14em] overflow-hidden px-2">
+            {fortune.verses.map((line, index) => (
+              <p key={`${fortune.id}-m-${index}`} className={poemLineClass}>
+                {line}
+              </p>
+            ))}
+          </div>
+        ) : (
+          <>
+            <div
+              className={cn(
+                "absolute top-[12%] right-[17%] bottom-[23%] left-[51%]",
+                "flex min-h-0 flex-col items-center justify-center gap-[0.2em] overflow-hidden",
+              )}
+            >
+              {rightPage.map((line, index) => (
+                <p key={`${fortune.id}-r-${index}`} className={poemLineClass}>
+                  {line}
+                </p>
+              ))}
+            </div>
+            <div
+              className={cn(
+                "absolute top-[12%] right-[51%] bottom-[23%] left-[17%]",
+                "flex min-h-0 flex-col items-center justify-center gap-[0.2em] overflow-hidden",
+              )}
+            >
+              {leftPage.map((line, index) => (
+                <p key={`${fortune.id}-l-${index}`} className={poemLineClass}>
+                  {line}
+                </p>
+              ))}
+            </div>
+          </>
+        )}
       </div>
 
       {/* Screen-reader poem */}

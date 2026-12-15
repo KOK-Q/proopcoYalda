@@ -25,7 +25,7 @@ export function VideoSection() {
         dir="ltr"
         className={cn(
           containerYalda,
-          "grid items-center gap-6 md:gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-16",
+          "grid items-center gap-6 md:gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-16",
         )}
       >
         {/* Text — above video on mobile; physical right on desktop */}
@@ -50,10 +50,10 @@ export function VideoSection() {
           </p>
         </div>
 
-        {/* Video card — physical left on desktop */}
-        <div className="order-2 lg:order-1">
-          <div className="relative mx-auto w-full max-w-160 overflow-hidden rounded-md border border-border bg-surface md:rounded-[24px]">
-            <div className="relative aspect-video bg-linear-to-br from-surface-raised to-bg-secondary">
+        {/* Video card — 9:16 portrait; physical left on desktop */}
+        <div className="order-2 flex justify-center lg:order-1 lg:justify-start">
+          <div className="relative w-[min(100%,220px)] overflow-hidden rounded-md border border-border bg-surface sm:w-[260px] md:w-[300px] md:rounded-[24px] lg:w-[320px]">
+            <div className="relative aspect-[9/16] bg-linear-to-br from-surface-raised to-bg-secondary">
               {/* Decorative poster stand-in */}
               <div
                 className="absolute inset-0 opacity-40"

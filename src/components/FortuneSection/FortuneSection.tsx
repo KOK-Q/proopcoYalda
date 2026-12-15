@@ -52,10 +52,12 @@ export function FortuneSection() {
   const [open, setOpen] = useState(false);
   const [fortune, setFortune] = useState<Fortune | null>(null);
 
-  // Warm the open-book asset so redraw / first open aren't blocked on decode
+  // Warm fortune art so redraw / first open aren't blocked on decode
   useEffect(() => {
-    const img = new window.Image();
-    img.src = "/open-divan-hafez.png";
+    const book = new window.Image();
+    book.src = "/open-divan-hafez.png";
+    const scroll = new window.Image();
+    scroll.src = "/fortune-scroll-v4.png";
   }, []);
 
   const draw = useCallback((excludeId?: number) => {
