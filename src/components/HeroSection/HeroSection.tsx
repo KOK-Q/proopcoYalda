@@ -20,34 +20,6 @@ export function HeroSection() {
       id="top"
       className="relative flex min-h-105 flex-col items-center overflow-x-hidden px-5 pb-24 pt-7 md:min-h-120 md:px-16 md:pb-28 md:pt-6"
     >
-      {/* Mobile — muted dark gradient, clipped to hero bounds */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 mask-[linear-gradient(to_bottom,black_0%,black_88%,transparent_100%)] md:hidden"
-        style={{
-          backgroundImage: `
-            radial-gradient(
-              ellipse 80% 55% at 18% 38%,
-              color-mix(in srgb, var(--color-primary-token) 16%, transparent) 0%,
-              transparent 68%
-            ),
-            radial-gradient(
-              ellipse 70% 50% at 86% 62%,
-              color-mix(in srgb, var(--color-primary-token) 10%, transparent) 0%,
-              transparent 65%
-            ),
-            linear-gradient(
-              180deg,
-              #0a0a0c 0%,
-              #100e11 36%,
-              #141014 68%,
-              #151115 88%,
-              transparent 100%
-            )
-          `,
-        }}
-      />
-
       {/* Desktop — default dual waves with center fade */}
       <div
         aria-hidden="true"
