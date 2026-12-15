@@ -34,6 +34,69 @@ const modalCopy = {
 const poemLineClass =
   "w-full min-w-0 max-w-full text-center break-words text-[#3a2418] [overflow-wrap:anywhere] text-[length:clamp(1.125rem,8.4cqi,1.65rem)] leading-[1.22] md:text-[length:clamp(1.45rem,6.2cqi,2.15rem)] md:leading-[1.45]";
 
+/** Soft gold sparkles orbiting the redraw star. */
+const REDRAW_SPARKLES = [
+  { top: "8%", left: "52%", size: 7, delay: "0s", duration: "1.15s", dx: "5px", dy: "-8px", ray: false },
+  { top: "18%", left: "78%", size: 5, delay: "0.18s", duration: "1.35s", dx: "7px", dy: "-3px", ray: false },
+  { top: "42%", left: "92%", size: 6, delay: "0.35s", duration: "1.2s", dx: "6px", dy: "4px", ray: true },
+  { top: "72%", left: "82%", size: 8, delay: "0.12s", duration: "1.45s", dx: "4px", dy: "7px", ray: false },
+  { top: "88%", left: "55%", size: 5, delay: "0.48s", duration: "1.25s", dx: "-3px", dy: "8px", ray: false },
+  { top: "78%", left: "22%", size: 6, delay: "0.28s", duration: "1.4s", dx: "-7px", dy: "5px", ray: true },
+  { top: "48%", left: "8%", size: 7, delay: "0.08s", duration: "1.3s", dx: "-8px", dy: "-2px", ray: false },
+  { top: "20%", left: "18%", size: 5, delay: "0.55s", duration: "1.5s", dx: "-5px", dy: "-7px", ray: false },
+  { top: "32%", left: "62%", size: 4, delay: "0.22s", duration: "1.1s", dx: "3px", dy: "-5px", ray: false },
+  { top: "62%", left: "38%", size: 4, delay: "0.4s", duration: "1.28s", dx: "-4px", dy: "3px", ray: false },
+] as const;
+
+function RedrawStarBurst() {
+  return (
+    <div className="relative flex size-36 items-center justify-center md:size-44">
+      {REDRAW_SPARKLES.map((sparkle, index) => (
+        <span
+          key={index}
+          className="fortune-sparkle-wrap"
+          style={{
+            top: sparkle.top,
+            left: sparkle.left,
+            ["--sparkle-delay" as string]: sparkle.delay,
+            ["--sparkle-duration" as string]: sparkle.duration,
+            ["--sparkle-dx" as string]: sparkle.dx,
+            ["--sparkle-dy" as string]: sparkle.dy,
+          }}
+        >
+          <span
+            className={cn(
+              "fortune-sparkle",
+              sparkle.ray && "fortune-sparkle--ray",
+            )}
+            style={{
+              width: sparkle.ray ? 2 : sparkle.size,
+              height: sparkle.ray ? sparkle.size * 2.2 : sparkle.size,
+            }}
+          />
+        </span>
+      ))}
+
+      <img
+        src="/yalda-star-ornament.png"
+        alt=""
+        width={160}
+        height={160}
+        className={cn(
+          "fortune-star-spin relative z-[1] size-16 object-contain drop-shadow-[0_0_28px_rgba(221,160,110,0.45)] md:size-20",
+          "animate-in fade-in zoom-in-90 duration-500 motion-reduce:animate-none",
+        )}
+      />
+
+      {/* Soft glow behind the star */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-[22%] rounded-full bg-[radial-gradient(circle,rgba(221,160,110,0.28)_0%,rgba(221,160,110,0)_70%)]"
+      />
+    </div>
+  );
+}
+
 function OpenFortuneBook({ fortune }: { fortune: Fortune }) {
   const mid = Math.ceil(fortune.verses.length / 2);
   const rightPage = fortune.verses.slice(0, mid);
@@ -93,8 +156,13 @@ function OpenFortuneBook({ fortune }: { fortune: Fortune }) {
   );
 }
 
-const REDRAW_OUT_MS = 280;
-const REDRAW_IN_MS = 480;
+/** Redraw sequence: content out → centered spinning star → star fade → new fortune in */
+type RedrawPhase = "idle" | "content-out" | "star" | "star-out" | "content-in";
+
+const REDRAW_CONTENT_OUT_MS = 420;
+const REDRAW_STAR_HOLD_MS = 1100;
+const REDRAW_STAR_OUT_MS = 420;
+const REDRAW_CONTENT_IN_MS = 520;
 
 export function FortuneModal({
   fortune,
@@ -103,10 +171,20 @@ export function FortuneModal({
   onRedraw,
 }: FortuneModalProps) {
   const [shareHint, setShareHint] = useState("");
-  const [isRedrawing, setIsRedrawing] = useState(false);
-  const [fortuneVisible, setFortuneVisible] = useState(true);
-  const pendingRevealRef = useRef(false);
+  const [phase, setPhase] = useState<RedrawPhase>("idle");
+  const timersRef = useRef<number[]>([]);
   const isClient = useIsClient();
+
+  const clearRedrawTimers = () => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+  };
+
+  const queueTimeout = (fn: () => void, ms: number) => {
+    const id = window.setTimeout(fn, ms);
+    timersRef.current.push(id);
+    return id;
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -129,26 +207,20 @@ export function FortuneModal({
 
   useEffect(() => {
     if (!open) {
-      pendingRevealRef.current = false;
-      setIsRedrawing(false);
-      setFortuneVisible(true);
+      clearRedrawTimers();
+      setPhase("idle");
     }
   }, [open]);
 
-  // Reveal only after the parent has swapped in the next fortune.
-  useEffect(() => {
-    if (!pendingRevealRef.current) return;
-    pendingRevealRef.current = false;
-
-    const frame = requestAnimationFrame(() => {
-      setFortuneVisible(true);
-      window.setTimeout(() => setIsRedrawing(false), REDRAW_IN_MS);
-    });
-
-    return () => cancelAnimationFrame(frame);
-  }, [fortune.id]);
+  useEffect(() => () => clearRedrawTimers(), []);
 
   if (!open || !isClient) return null;
+
+  const isRedrawing = phase !== "idle";
+  const showContent = phase === "idle" || phase === "content-out" || phase === "content-in";
+  const contentVisible = phase === "idle" || phase === "content-in";
+  const showStar = phase === "star" || phase === "star-out";
+  const starVisible = phase === "star";
 
   const poemText = fortune.verses.join("\n");
   const shareText = `${poemText}\n\n${modalCopy.interpretationTitle}:\n${fortune.interpretation}\n\n— پراپکو | شب یلدا`;
@@ -181,20 +253,25 @@ export function FortuneModal({
       return;
     }
 
-    setIsRedrawing(true);
-    setFortuneVisible(false);
-    pendingRevealRef.current = true;
+    clearRedrawTimers();
+    setPhase("content-out");
 
-    window.setTimeout(() => {
+    queueTimeout(() => {
       onRedraw();
-      // Fallback if the fortune id somehow did not change.
-      window.setTimeout(() => {
-        if (!pendingRevealRef.current) return;
-        pendingRevealRef.current = false;
-        setFortuneVisible(true);
-        setIsRedrawing(false);
-      }, 120);
-    }, REDRAW_OUT_MS);
+      setPhase("star");
+
+      queueTimeout(() => {
+        setPhase("star-out");
+
+        queueTimeout(() => {
+          setPhase("content-in");
+
+          queueTimeout(() => {
+            setPhase("idle");
+          }, REDRAW_CONTENT_IN_MS);
+        }, REDRAW_STAR_OUT_MS);
+      }, REDRAW_STAR_HOLD_MS);
+    }, REDRAW_CONTENT_OUT_MS);
   };
 
   return createPortal(
@@ -220,36 +297,77 @@ export function FortuneModal({
           type="button"
           onClick={onClose}
           aria-label="بستن"
-          className="absolute inset-e-3 top-3 z-20 flex size-10 items-center justify-center rounded-full bg-[rgba(78,57,61,0.46)] text-text-primary transition-colors hover:bg-[rgba(78,57,61,0.7)] md:inset-e-5.5 md:top-5.5 md:size-12"
+          disabled={isRedrawing}
+          className="absolute inset-e-3 top-3 z-40 flex size-10 items-center justify-center rounded-full bg-[rgba(78,57,61,0.46)] text-text-primary transition-colors hover:bg-[rgba(78,57,61,0.7)] disabled:pointer-events-none md:inset-e-5.5 md:top-5.5 md:size-12"
         >
           <X className="size-5 md:size-6" />
         </button>
 
+        {/* Full-card shadow veil + centered spinning star while redrawing */}
+        <div
+          aria-hidden={!showStar}
+          className={cn(
+            "pointer-events-none absolute inset-0 z-30 overflow-hidden rounded-[inherit]",
+            "transition-opacity duration-500 ease-in-out motion-reduce:transition-none",
+            showStar && starVisible
+              ? "opacity-100"
+              : showStar
+                ? "opacity-0"
+                : "opacity-0",
+          )}
+        >
+          {/* Deep shadows covering the whole card background */}
+          <div
+            className="absolute inset-0 bg-[rgba(8,4,6,0.72)]"
+            aria-hidden="true"
+          />
+          <div
+            className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(83,21,33,0.18)_0%,rgba(10,5,8,0.55)_48%,rgba(4,2,3,0.88)_100%)]"
+            aria-hidden="true"
+          />
+          <div
+            className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(221,160,110,0.16)_0%,rgba(221,160,110,0.05)_28%,transparent_58%)]"
+            aria-hidden="true"
+          />
+          {/* Soft corner shade for depth */}
+          <div
+            className="absolute inset-0 shadow-[inset_0_0_80px_rgba(0,0,0,0.55),inset_0_0_160px_rgba(0,0,0,0.35)]"
+            aria-hidden="true"
+          />
+
+          <div className="absolute inset-0 flex items-center justify-center">
+            {showStar && <RedrawStarBurst />}
+          </div>
+        </div>
+
         <div
           className={cn(
             "relative z-10 flex min-h-0 flex-col",
-            "max-md:gap-5 max-md:px-4 max-md:pb-5 max-md:pt-14",
+            "max-md:gap-5 max-md:px-4 max-md:pb-8 max-md:pt-14",
             "md:h-full md:flex-row md:items-center md:gap-6 md:px-10 md:pb-24 md:pt-12",
+            "transition-[opacity,transform] duration-500 ease-in-out motion-reduce:transition-none",
+            showContent && contentVisible
+              ? "translate-y-0 scale-100 opacity-100"
+              : "pointer-events-none translate-y-2 scale-[0.98] opacity-0",
           )}
+          aria-hidden={!contentVisible}
         >
+          {/* Mobile: title first. Desktop: book stays on the left. */}
           <div
             className={cn(
-              "flex w-full min-w-0 shrink-0 justify-center",
+              "order-2 flex w-full min-w-0 shrink-0 justify-center md:order-1",
               "max-md:-mx-4 max-md:w-[calc(100%+2rem)]",
               "md:w-[58%]",
-              "transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none",
-              fortuneVisible
-                ? "translate-y-0 scale-100 opacity-100 max-md:scale-[1.08]"
-                : "translate-y-3 scale-[0.96] opacity-0",
+              contentVisible && "max-md:scale-[1.08]",
             )}
           >
             <OpenFortuneBook key={fortune.id} fortune={fortune} />
           </div>
 
-          <div className="flex min-w-0 flex-1 flex-col items-center md:items-stretch md:justify-center md:gap-5">
+          <div className="contents md:order-2 md:flex md:w-[42%] md:flex-col md:items-stretch md:justify-center md:gap-5">
             <section
               dir="rtl"
-              className="flex flex-col items-center text-center"
+              className="order-1 flex flex-col items-center text-center"
             >
               <StarOrnament className="mb-2 w-full max-w-56 md:mb-4 md:max-w-none" />
 
@@ -265,13 +383,9 @@ export function FortuneModal({
             <div
               dir="rtl"
               className={cn(
-                "w-full rounded-2xl border border-[rgba(135,86,91,0.38)] p-4 text-right",
+                "order-3 w-full rounded-2xl border border-[rgba(135,86,91,0.38)] p-4 text-right",
                 "bg-[linear-gradient(135deg,rgba(42,27,32,0.8),rgba(35,22,27,0.88))]",
                 "sm:rounded-md sm:p-5 md:rounded-[28px] md:px-8 md:py-7",
-                "transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none",
-                fortuneVisible
-                  ? "translate-y-0 scale-100 opacity-100"
-                  : "translate-y-3 scale-[0.98] opacity-0",
               )}
             >
               <div className="mb-2.5 flex items-center gap-2.5 text-gold md:mb-4.5 md:gap-3">
@@ -282,11 +396,7 @@ export function FortuneModal({
               </div>
               <p
                 key={fortune.id}
-                className={cn(
-                  "text-[14px] leading-[1.85] font-normal text-[#e4dddd] sm:text-[15px] md:text-[20px] md:leading-[1.72] lg:text-[23px]",
-                  fortuneVisible &&
-                    "animate-in fade-in slide-in-from-bottom-2 duration-500 motion-reduce:animate-none",
-                )}
+                className="text-[14px] leading-[1.85] font-normal text-[#e4dddd] sm:text-[15px] md:text-[20px] md:leading-[1.72] lg:text-[23px]"
               >
                 {fortune.interpretation}
               </p>
@@ -297,9 +407,13 @@ export function FortuneModal({
         <div
           dir="rtl"
           className={cn(
-            "relative z-20 mt-auto flex flex-col items-center justify-center gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2",
-            "sm:flex-row sm:gap-5 sm:pb-5",
+            "relative z-20 mt-auto flex flex-col items-center justify-center gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6",
+            "sm:flex-row sm:gap-5 sm:pb-5 sm:pt-2",
             "md:absolute md:inset-x-0 md:bottom-8 md:mt-0 md:gap-7 md:pb-0 md:pt-0",
+            "transition-[opacity,transform] duration-500 ease-in-out motion-reduce:transition-none",
+            showContent && contentVisible
+              ? "translate-y-0 opacity-100"
+              : "pointer-events-none translate-y-2 opacity-0",
           )}
         >
           <button
@@ -316,13 +430,7 @@ export function FortuneModal({
             )}
           >
             {modalCopy.redraw}
-            <RefreshCcw
-              className={cn(
-                "size-4 shrink-0 transition-transform",
-                isRedrawing && "animate-spin",
-              )}
-              aria-hidden="true"
-            />
+            <RefreshCcw className="size-4 shrink-0" aria-hidden="true" />
           </button>
           <button
             type="button"
