@@ -224,6 +224,11 @@
   font-family: "Iran Nastaliq", Tahoma, serif !important;
 }
 
+.poem-nastaliq p {
+  overflow: hidden;
+  text-overflow: clip;
+}
+
 /* Stretches with page content — same look behind hero, fortune, and footer */
 .page-atmosphere {
   position: absolute;

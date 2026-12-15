@@ -129,9 +129,11 @@ export function HeroWaves({ className }: { className?: string }) {
           y2="0"
         >
           <stop offset="0" stopColor="var(--color-primary-token)" stopOpacity="0" />
-          <stop offset=".3" stopColor="var(--color-primary-token)" stopOpacity=".6" />
-          <stop offset=".75" stopColor="var(--color-primary-token)" stopOpacity="1" />
-          <stop offset="1" stopColor="var(--color-primary-token)" stopOpacity=".3" />
+          <stop offset=".32" stopColor="var(--color-primary-token)" stopOpacity="0" />
+          <stop offset=".48" stopColor="var(--color-primary-token)" stopOpacity=".28" />
+          <stop offset=".66" stopColor="var(--color-primary-token)" stopOpacity=".75" />
+          <stop offset=".82" stopColor="var(--color-primary-token)" stopOpacity="1" />
+          <stop offset="1" stopColor="var(--color-primary-token)" stopOpacity=".28" />
         </linearGradient>
         <filter
           id="hw-bHL"
@@ -150,10 +152,12 @@ export function HeroWaves({ className }: { className?: string }) {
           x2="540"
           y2="0"
         >
-          <stop offset="0" stopColor="var(--color-primary-token)" stopOpacity=".3" />
-          <stop offset=".25" stopColor="var(--color-primary-token)" stopOpacity=".8" />
-          <stop offset=".55" stopColor="var(--color-primary-token)" stopOpacity="1" />
-          <stop offset=".8" stopColor="var(--color-primary-token)" stopOpacity=".7" />
+          <stop offset="0" stopColor="var(--color-primary-token)" stopOpacity=".22" />
+          <stop offset=".16" stopColor="var(--color-primary-token)" stopOpacity=".7" />
+          <stop offset=".3" stopColor="var(--color-primary-token)" stopOpacity=".75" />
+          <stop offset=".42" stopColor="var(--color-primary-token)" stopOpacity=".28" />
+          <stop offset=".55" stopColor="var(--color-primary-token)" stopOpacity=".06" />
+          <stop offset=".7" stopColor="var(--color-primary-token)" stopOpacity="0" />
           <stop offset="1" stopColor="var(--color-primary-token)" stopOpacity="0" />
         </linearGradient>
         <clipPath id="hw-cBand">
@@ -215,8 +219,8 @@ export function HeroWaves({ className }: { className?: string }) {
           r="1"
           gradientTransform="translate(590 345) scale(152.0 80.64) translate(-590 -345)"
         >
-          <stop offset="0" stopColor="var(--color-primary-token)" stopOpacity="0.09" />
-          <stop offset="0.5" stopColor="var(--color-primary-token)" stopOpacity="0.045" />
+          <stop offset="0" stopColor="var(--color-primary-token)" stopOpacity="0.03" />
+          <stop offset="0.5" stopColor="var(--color-primary-token)" stopOpacity="0.01" />
           <stop offset="1" stopColor="var(--color-primary-token)" stopOpacity="0" />
         </radialGradient>
         <radialGradient
@@ -247,18 +251,15 @@ export function HeroWaves({ className }: { className?: string }) {
           gradientUnits="userSpaceOnUse"
           x1="0"
           y1="0"
-          x2="440"
+          x2="480"
           y2="0"
         >
           <stop offset="0" stopColor="var(--color-primary-token)" stopOpacity="0.82" />
-          <stop offset="0.07" stopColor="var(--color-primary-token)" stopOpacity="0.96" />
-          <stop offset="0.4" stopColor="var(--color-primary-token)" stopOpacity="0.92" />
-          <stop offset="0.5" stopColor="var(--color-primary-token)" stopOpacity="0.82" />
-          <stop offset="0.58" stopColor="var(--color-primary-token)" stopOpacity="0.6" />
-          <stop offset="0.66" stopColor="var(--color-primary-token)" stopOpacity="0.5" />
-          <stop offset="0.75" stopColor="var(--color-primary-token)" stopOpacity="0.38" />
-          <stop offset="0.82" stopColor="var(--color-primary-token)" stopOpacity="0.27" />
-          <stop offset="0.9" stopColor="var(--color-primary-token)" stopOpacity="0.17" />
+          <stop offset="0.1" stopColor="var(--color-primary-token)" stopOpacity="0.96" />
+          <stop offset="0.28" stopColor="var(--color-primary-token)" stopOpacity="0.88" />
+          <stop offset="0.4" stopColor="var(--color-primary-token)" stopOpacity="0.4" />
+          <stop offset="0.52" stopColor="var(--color-primary-token)" stopOpacity="0.1" />
+          <stop offset="0.64" stopColor="var(--color-primary-token)" stopOpacity="0" />
           <stop offset="1" stopColor="var(--color-primary-token)" stopOpacity="0" />
         </linearGradient>
         <linearGradient
@@ -270,16 +271,14 @@ export function HeroWaves({ className }: { className?: string }) {
           y2="0"
         >
           <stop offset="0" stopColor="var(--color-primary-token)" stopOpacity="0" />
-          <stop offset="0.07" stopColor="var(--color-primary-token)" stopOpacity="0.14" />
-          <stop offset="0.2" stopColor="var(--color-primary-token)" stopOpacity="0.28" />
-          <stop offset="0.35" stopColor="var(--color-primary-token)" stopOpacity="0.42" />
-          <stop offset="0.5" stopColor="var(--color-primary-token)" stopOpacity="0.62" />
-          <stop offset="0.62" stopColor="var(--color-primary-token)" stopOpacity="0.78" />
-          <stop offset="0.72" stopColor="var(--color-primary-token)" stopOpacity="0.9" />
-          <stop offset="0.8" stopColor="var(--color-primary-token)" stopOpacity="0.97" />
+          <stop offset="0.28" stopColor="var(--color-primary-token)" stopOpacity="0" />
+          <stop offset="0.4" stopColor="var(--color-primary-token)" stopOpacity="0.1" />
+          <stop offset="0.52" stopColor="var(--color-primary-token)" stopOpacity="0.35" />
+          <stop offset="0.66" stopColor="var(--color-primary-token)" stopOpacity="0.7" />
+          <stop offset="0.8" stopColor="var(--color-primary-token)" stopOpacity="0.95" />
           <stop offset="0.9" stopColor="var(--color-primary-token)" stopOpacity="1" />
-          <stop offset="0.95" stopColor="var(--color-primary-token)" stopOpacity="0.8" />
-          <stop offset="1" stopColor="var(--color-primary-token)" stopOpacity="0.55" />
+          <stop offset="0.96" stopColor="var(--color-primary-token)" stopOpacity="0.7" />
+          <stop offset="1" stopColor="var(--color-primary-token)" stopOpacity="0.45" />
         </linearGradient>
         <linearGradient
           id="hw-lRS"
@@ -290,16 +289,42 @@ export function HeroWaves({ className }: { className?: string }) {
           y2="0"
         >
           <stop offset="0" stopColor="var(--color-primary-token)" stopOpacity="0" />
-          <stop offset="0.12" stopColor="var(--color-primary-token)" stopOpacity="0.18" />
-          <stop offset="0.25" stopColor="var(--color-primary-token)" stopOpacity="0.32" />
-          <stop offset="0.4" stopColor="var(--color-primary-token)" stopOpacity="0.5" />
-          <stop offset="0.5" stopColor="var(--color-primary-token)" stopOpacity="0.62" />
-          <stop offset="0.62" stopColor="var(--color-primary-token)" stopOpacity="0.6" />
-          <stop offset="0.72" stopColor="var(--color-primary-token)" stopOpacity="0.42" />
-          <stop offset="0.82" stopColor="var(--color-primary-token)" stopOpacity="0.28" />
-          <stop offset="0.9" stopColor="var(--color-primary-token)" stopOpacity="0.15" />
+          <stop offset="0.3" stopColor="var(--color-primary-token)" stopOpacity="0" />
+          <stop offset="0.42" stopColor="var(--color-primary-token)" stopOpacity="0.1" />
+          <stop offset="0.55" stopColor="var(--color-primary-token)" stopOpacity="0.28" />
+          <stop offset="0.66" stopColor="var(--color-primary-token)" stopOpacity="0.42" />
+          <stop offset="0.78" stopColor="var(--color-primary-token)" stopOpacity="0.28" />
+          <stop offset="0.9" stopColor="var(--color-primary-token)" stopOpacity="0.1" />
           <stop offset="1" stopColor="var(--color-primary-token)" stopOpacity="0" />
         </linearGradient>
+        {/* Soft gap so ridge strokes dissolve through the hero center */}
+        <linearGradient
+          id="hw-mCenterG"
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1="0"
+          x2="1024"
+          y2="0"
+        >
+          <stop offset="0" stopColor="#fff" />
+          <stop offset="0.26" stopColor="#fff" />
+          <stop offset="0.36" stopColor="#888" />
+          <stop offset="0.44" stopColor="#000" />
+          <stop offset="0.56" stopColor="#000" />
+          <stop offset="0.64" stopColor="#888" />
+          <stop offset="0.74" stopColor="#fff" />
+          <stop offset="1" stopColor="#fff" />
+        </linearGradient>
+        <mask
+          id="hw-mCenter"
+          maskUnits="userSpaceOnUse"
+          x="0"
+          y="0"
+          width="1024"
+          height="512"
+        >
+          <rect width="1024" height="512" fill="url(#hw-mCenterG)" />
+        </mask>
       </defs>
       <rect width="1024" height="512" fill="#0F0A10" />
       {/* SKY: outer haze of the left fold, big right glow */}
@@ -313,33 +338,35 @@ export function HeroWaves({ className }: { className?: string }) {
           fill="url(#hw-gR)"
         />
       </g>
-      <g clipPath="url(#hw-cAboveRM)">
+      <g mask="url(#hw-mCenter)">
+        <g clipPath="url(#hw-cAboveRM)">
+          <path
+            d={RIGHT_MAIN_LINE}
+            fill="none"
+            stroke="url(#hw-gH)"
+            strokeWidth="50.0"
+            opacity="0.2625"
+            filter="url(#hw-bH)"
+          />
+        </g>
         <path
-          d={RIGHT_MAIN_LINE}
+          d={FOLD_EDGE}
           fill="none"
-          stroke="url(#hw-gH)"
-          strokeWidth="50.0"
-          opacity="0.2625"
-          filter="url(#hw-bH)"
+          stroke="var(--color-primary-token)"
+          strokeWidth="35.1562"
+          opacity="0.0534"
+          filter="url(#hw-bH2)"
         />
-      </g>
-      <path
-        d={FOLD_EDGE}
-        fill="none"
-        stroke="var(--color-primary-token)"
-        strokeWidth="35.1562"
-        opacity="0.0534"
-        filter="url(#hw-bH2)"
-      />
-      <g clipPath="url(#hw-cAboveRM)">
-        <path
-          d={LEFT_LINE}
-          fill="none"
-          stroke="url(#hw-gHL)"
-          strokeWidth="117.1875"
-          opacity="0.2812"
-          filter="url(#hw-bHL)"
-        />
+        <g clipPath="url(#hw-cAboveRM)">
+          <path
+            d={LEFT_LINE}
+            fill="none"
+            stroke="url(#hw-gHL)"
+            strokeWidth="117.1875"
+            opacity="0.2812"
+            filter="url(#hw-bHL)"
+          />
+        </g>
       </g>
       {/* LEFT fold */}
       <path d={FOLD_SHAPE} fill="url(#hw-gFold)" />
@@ -399,26 +426,28 @@ export function HeroWaves({ className }: { className?: string }) {
         height="220"
         fill="url(#hw-gM)"
       />
-      {/* lines */}
-      <path
-        d={LEFT_LINE}
-        fill="none"
-        stroke="url(#hw-lL)"
-        strokeWidth="2.4"
-        opacity="0.2109"
-        filter="url(#hw-bL)"
-      />
-      <path
-        d={RIGHT_MAIN_LINE}
-        fill="none"
-        stroke="url(#hw-lRM)"
-        strokeWidth="2.4"
-        opacity="0.2109"
-        filter="url(#hw-bL)"
-      />
-      <path d={LEFT_LINE} fill="none" stroke="url(#hw-lL)" strokeWidth="1.4" />
-      <path d={RIGHT_MAIN_LINE} fill="none" stroke="url(#hw-lRM)" strokeWidth="1.4" />
-      <path d={RIGHT_SECOND_LINE} fill="none" stroke="url(#hw-lRS)" strokeWidth="1.2" />
+      {/* lines — masked so they dissolve through the center */}
+      <g mask="url(#hw-mCenter)">
+        <path
+          d={LEFT_LINE}
+          fill="none"
+          stroke="url(#hw-lL)"
+          strokeWidth="2.4"
+          opacity="0.2109"
+          filter="url(#hw-bL)"
+        />
+        <path
+          d={RIGHT_MAIN_LINE}
+          fill="none"
+          stroke="url(#hw-lRM)"
+          strokeWidth="2.4"
+          opacity="0.2109"
+          filter="url(#hw-bL)"
+        />
+        <path d={LEFT_LINE} fill="none" stroke="url(#hw-lL)" strokeWidth="1.4" />
+        <path d={RIGHT_MAIN_LINE} fill="none" stroke="url(#hw-lRM)" strokeWidth="1.4" />
+        <path d={RIGHT_SECOND_LINE} fill="none" stroke="url(#hw-lRS)" strokeWidth="1.2" />
+      </g>
     </svg>
   );
 }

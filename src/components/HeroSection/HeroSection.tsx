@@ -1,4 +1,5 @@
 import { HeroWaves } from "@/components/HeroSection/HeroWaves";
+import { HeroWavesMobile } from "@/components/HeroSection/HeroWavesMobile";
 import { SparkleIcon } from "@/components/SparkleIcon";
 import { StarOrnament } from "@/components/StarOrnament";
 import { btnPrimary } from "@/lib/ui";
@@ -20,10 +21,18 @@ export function HeroSection() {
       id="top"
       className="relative flex min-h-105 flex-col items-center overflow-hidden px-5 pb-24 pt-7 md:min-h-120 md:px-16 md:pb-28 md:pt-6"
     >
-      {/* Vector background — bottom-anchored 2:1 art, edges fade into the page */}
+      {/* Mobile — previous left→right shadow; light top/bottom fade into next section */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden mask-[linear-gradient(to_bottom,transparent,black_22%,black_78%,transparent)]"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden mask-[linear-gradient(to_bottom,transparent_0%,black_14%,black_82%,transparent_100%)] md:hidden"
+      >
+        <HeroWavesMobile className="absolute inset-0 h-full w-full" />
+      </div>
+
+      {/* Desktop — unchanged dual waves with center fade */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 hidden overflow-hidden mask-[linear-gradient(to_right,black_0%,black_22%,transparent_42%,transparent_58%,black_78%,black_100%),linear-gradient(to_bottom,transparent,black_22%,black_78%,transparent)] mask-intersect md:block"
       >
         <HeroWaves className="absolute inset-x-0 bottom-0 aspect-2/1 w-full md:-bottom-24" />
       </div>

@@ -13,11 +13,10 @@ export function HafezCover({ className }: { className?: string }) {
       alt="دیوان حافظ"
       width={819}
       height={682}
-      priority
       className={cn(
-        "mx-auto block h-auto w-[min(78%,280px)] max-h-[280px] object-contain",
-        "md:w-full md:max-h-[320px] md:max-w-[340px]",
-        "lg:max-h-[360px] lg:max-w-[420px]",
+        "mx-auto block h-auto w-[min(78%,280px)] max-h-70 object-contain",
+        "md:w-full md:max-h-80 md:max-w-85",
+        "lg:max-h-90 lg:max-w-105",
         className,
       )}
     />
