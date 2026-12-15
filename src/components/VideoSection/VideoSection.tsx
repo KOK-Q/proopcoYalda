@@ -29,11 +29,20 @@ export function VideoSection() {
         )}
       >
         {/* Text — above video on mobile; physical right on desktop */}
-        <div dir="rtl" className="order-1 px-1 text-right lg:order-2 lg:px-0">
-          <p className="text-[12px] font-medium text-gold md:text-[13px]">
+        <div
+          dir="rtl"
+          className="order-1 px-1 text-center lg:order-2 lg:px-0 lg:text-start"
+        >
+          <p
+            className={cn(
+              "inline-flex items-center justify-center text-[13px] font-medium text-gold md:text-[13px]",
+              "rounded-full bg-[rgba(221,160,110,0.12)] px-3.5 py-1.5",
+              "md:border-0 md:bg-transparent md:px-0 md:py-0",
+            )}
+          >
             {videoCopy.badge}
           </p>
-          <h2 className="mt-4 text-[26px] leading-[1.5] font-bold text-text-primary md:mt-5 md:text-[36px]">
+          <h2 className="mt-4 text-[26px] leading-normal font-bold text-text-primary md:mt-5 md:text-[36px]">
             {videoCopy.title}
           </h2>
           <p className="mt-4 text-[15px] leading-[1.9] text-text-secondary md:mt-5 md:text-[17px]">
@@ -43,7 +52,7 @@ export function VideoSection() {
 
         {/* Video card — physical left on desktop */}
         <div className="order-2 lg:order-1">
-          <div className="relative mx-auto w-full max-w-[640px] overflow-hidden rounded-[20px] border border-border bg-surface md:rounded-[24px]">
+          <div className="relative mx-auto w-full max-w-160 overflow-hidden rounded-md border border-border bg-surface md:rounded-[24px]">
             <div className="relative aspect-video bg-linear-to-br from-surface-raised to-bg-secondary">
               {/* Decorative poster stand-in */}
               <div
