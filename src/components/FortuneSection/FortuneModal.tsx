@@ -32,7 +32,7 @@ const modalCopy = {
 };
 
 const poemLineClass =
-  "w-full min-w-0 max-w-full text-center break-words text-[#3a2418] [overflow-wrap:anywhere] text-[length:clamp(1.125rem,8.4cqi,1.65rem)] leading-[1.22] md:text-[length:clamp(1.45rem,6.2cqi,2.15rem)] md:leading-[1.45]";
+  "w-full min-w-0 max-w-full text-center break-words text-[#3a2418] [overflow-wrap:anywhere] text-[length:clamp(1.125rem,8.4cqi,1.65rem)] leading-[1.22] md:text-[length:clamp(1.6rem,7cqi,2.35rem)] md:leading-[1.5]";
 
 /** Soft gold sparkles orbiting the redraw star. */
 const REDRAW_SPARKLES = [
@@ -124,7 +124,7 @@ function OpenFortuneBook({ fortune }: { fortune: Fortune }) {
           className={cn(
             "absolute top-[11%] right-[15%] bottom-[23%] left-[52%]",
             "flex min-h-0 flex-col items-center justify-center gap-[0.12em] overflow-hidden px-1",
-            "md:top-[12%] md:right-[17%] md:bottom-[23%] md:left-[51%] md:gap-[0.2em] md:px-2",
+            "md:top-[12%] md:right-[17%] md:bottom-[23%] md:left-[51%] md:gap-[0.2em] md:px-0 md:pl-0",
           )}
         >
           {rightPage.map((line) => (
@@ -139,7 +139,7 @@ function OpenFortuneBook({ fortune }: { fortune: Fortune }) {
           className={cn(
             "absolute top-[11%] right-[52%] bottom-[23%] left-[15%]",
             "flex min-h-0 flex-col items-center justify-center gap-[0.12em] overflow-hidden px-1",
-            "md:top-[12%] md:right-[51%] md:bottom-[23%] md:left-[17%] md:gap-[0.2em] md:px-2",
+            "md:top-[12%] md:right-[51%] md:bottom-[23%] md:left-[17%] md:gap-[0.2em] md:px-0 md:pl-0",
           )}
         >
           {leftPage.map((line) => (
@@ -186,16 +186,27 @@ export function FortuneModal({
     return id;
   };
 
+  const handleClose = () => {
+    clearRedrawTimers();
+    setPhase("idle");
+    onClose();
+  };
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        clearRedrawTimers();
+        setPhase("idle");
+        onClose();
+      }
     };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
+      clearRedrawTimers();
     };
   }, [open, onClose]);
 
@@ -204,13 +215,6 @@ export function FortuneModal({
     const id = setTimeout(() => setShareHint(""), 2000);
     return () => clearTimeout(id);
   }, [shareHint]);
-
-  useEffect(() => {
-    if (!open) {
-      clearRedrawTimers();
-      setPhase("idle");
-    }
-  }, [open]);
 
   useEffect(() => () => clearRedrawTimers(), []);
 
@@ -280,7 +284,7 @@ export function FortuneModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="fortune-modal-title"
-      onClick={onClose}
+      onClick={handleClose}
     >
       <div
         className={cn(
@@ -295,7 +299,7 @@ export function FortuneModal({
       >
         <button
           type="button"
-          onClick={onClose}
+          onClick={handleClose}
           aria-label="بستن"
           disabled={isRedrawing}
           className="absolute inset-e-3 top-3 z-40 flex size-10 items-center justify-center rounded-full bg-[rgba(78,57,61,0.46)] text-text-primary transition-colors hover:bg-[rgba(78,57,61,0.7)] disabled:pointer-events-none md:inset-e-5.5 md:top-5.5 md:size-12"
@@ -352,10 +356,10 @@ export function FortuneModal({
           )}
           aria-hidden={!contentVisible}
         >
-          {/* Mobile: title first. Desktop: book stays on the left. */}
+          {/* Mobile: title first. Desktop: texts left, book right. */}
           <div
             className={cn(
-              "order-2 flex w-full min-w-0 shrink-0 justify-center md:order-1",
+              "order-2 flex w-full min-w-0 shrink-0 justify-center md:order-2",
               "max-md:-mx-4 max-md:w-[calc(100%+2rem)]",
               "md:w-[58%]",
               contentVisible && "max-md:scale-[1.08]",
@@ -364,7 +368,7 @@ export function FortuneModal({
             <OpenFortuneBook key={fortune.id} fortune={fortune} />
           </div>
 
-          <div className="contents md:order-2 md:flex md:w-[42%] md:flex-col md:items-stretch md:justify-center md:gap-5">
+          <div className="contents md:order-1 md:flex md:w-[42%] md:flex-col md:items-stretch md:justify-center md:gap-5">
             <section
               dir="rtl"
               className="order-1 flex flex-col items-center text-center"
