@@ -12,6 +12,7 @@
   --font-yekan:
     var(--font-poppins-digits), var(--font-yekan-bakh), Tahoma, sans-serif;
   --font-button: var(--font-vazirmatn), "Vazirmatn", Tahoma, sans-serif;
+  --font-nastaliq: "Iran Nastaliq", Tahoma, serif;
   --font-mono: var(--font-poppins-digits), var(--font-geist-mono);
 
   /* Yalda palette → Tailwind utilities (bg-primary, text-gold, …) */
@@ -167,6 +168,15 @@
   --sidebar-ring: #dda06e;
 }
 
+@font-face {
+  font-family: "Iran Nastaliq";
+  src: url("/fonts/IranNastaliq.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  /* Keep Nastaliq once loaded — avoid swap back to the UI sans */
+  font-display: block;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -206,6 +216,12 @@
     background: var(--color-primary-token);
     color: var(--color-text-primary-token);
   }
+}
+
+/* Hafez poem on the open book — only the attached IranNastaliq face */
+.poem-nastaliq,
+.poem-nastaliq * {
+  font-family: "Iran Nastaliq", Tahoma, serif !important;
 }
 
 /* Stretches with page content — same look behind hero, fortune, and footer */
