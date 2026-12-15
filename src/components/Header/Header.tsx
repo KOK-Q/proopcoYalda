@@ -6,7 +6,6 @@ import { Menu, X } from "lucide-react";
 import { containerYalda } from "@/lib/ui";
 
 const navItems = [
-  { label: "خانه", href: "#top" },
   { label: "ویدیو یلدا", href: "#yalda-video" },
   { label: "فال یلدا", href: "#yalda-fortune" },
 ] as const;
@@ -49,11 +48,9 @@ export function Header() {
   const linkClass = (href: string) => {
     const isActive = active === href;
     return [
-      "relative pb-3 text-[14px] font-medium text-text-primary transition-colors duration-250",
+      "text-[14px] font-medium transition-colors duration-250",
       "hover:text-gold-light",
-      isActive
-        ? "after:absolute after:bottom-0 after:left-1/2 after:h-0.5 after:w-8 after:-translate-x-1/2 after:rounded-full after:bg-gold"
-        : "",
+      isActive ? "text-gold" : "text-text-primary",
     ].join(" ");
   };
 
@@ -83,7 +80,13 @@ export function Header() {
             </a>
           ))}
         </nav>
-        <a href="#top" aria-label="پراپکو" className="shrink-0">
+        <a
+          href="https://proop.co"
+          aria-label="پراپکو"
+          className="shrink-0"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           <Image
             src="/logo-type.svg"
             alt="PROOP.CO"
