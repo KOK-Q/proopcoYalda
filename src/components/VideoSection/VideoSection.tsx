@@ -1,7 +1,7 @@
 "use client";
 
-import { Play } from "lucide-react";
 import { useState } from "react";
+import { PomegranatePlayIcon } from "@/components/PomegranatePlayIcon";
 import { containerYalda } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
@@ -35,14 +35,14 @@ export function VideoSection() {
         >
           <p
             className={cn(
-              "inline-flex items-center justify-center text-[13px] font-medium text-gold md:text-[13px]",
+              "inline-flex items-center justify-center text-[13px] font-medium text-gold md:text-[20px]",
               "rounded-full bg-[rgba(221,160,110,0.12)] px-3.5 py-1.5",
               "md:border-0 md:bg-transparent md:px-0 md:py-0",
             )}
           >
             {videoCopy.badge}
           </p>
-          <h2 className="mt-4 text-[26px] leading-normal font-bold text-text-primary md:mt-5 md:text-[36px]">
+          <h2 className="mt-4 text-[28px] leading-normal font-bold text-text-primary md:mt-5 md:text-[38px]">
             {videoCopy.title}
           </h2>
           <p className="mt-4 text-[15px] leading-[1.9] text-text-secondary md:mt-5 md:text-[17px]">
@@ -69,9 +69,7 @@ export function VideoSection() {
                 aria-label={videoCopy.playLabel}
                 className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 transition-opacity duration-250 hover:opacity-95"
               >
-                <span className="flex size-16 items-center justify-center rounded-full bg-linear-to-t from-[#4C2120] to-[#B34850] text-text-primary">
-                  <Play className="size-7 fill-current ms-0.5" aria-hidden="true" />
-                </span>
+                <PomegranatePlayIcon className="size-18 md:size-20" />
                 {hint && (
                   <span className="rounded-full border border-border bg-bg-secondary/90 px-4 py-1.5 text-[12px] text-text-secondary">
                     {videoCopy.soon}
