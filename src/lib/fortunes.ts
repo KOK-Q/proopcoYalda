@@ -1,92 +1,17 @@
 /**
- * Local Hafez-style fortunes for the Yalda landing.
- * Random pick on each draw; excludeId avoids an immediate repeat.
+ * Yalda Hafez fortunes — random pick on each draw.
+ * excludeId avoids an immediate repeat on redraw.
  */
 
-export type Fortune = {
-  id: string;
-  poem: string;
-  interpretation: string;
-};
+import { hafezFortunes, type HafezFortune } from "@/lib/hafez-fortunes";
 
-export const fortunes: Fortune[] = [
-  {
-    id: "1",
-    poem: "صلاح کار کجا و من خراب کجا\nببین تفاوت ره کز کجاست تا به کجا",
-    interpretation:
-      "شب یلدا یادآور صبر و امید است. اگر راهت را با صداقت ادامه دهی، مسیر روشن‌تری پیش رویت باز می‌شود.",
-  },
-  {
-    id: "2",
-    poem: "گرت هواست که معشوق نگسلد پیمان\nنگاه دار سر رشته تا نگه دارد",
-    interpretation:
-      "وفاداری به هدف و عهدهای کوچک، کلید رسیدن به خواسته‌ات است. رشته کار را رها نکن.",
-  },
-  {
-    id: "3",
-    poem: "با صدای سخن عشق رمیده‌ست از دل\nکه بلند است سخن عشق ولی کوتاه است",
-    interpretation:
-      "دل را به شادی یلدا بسپار. سخن عشق کوتاه است، اما اثرش ماندگار؛ امشب را غنیمت بدان.",
-  },
-  {
-    id: "4",
-    poem: "در این زمانه رفیقی که خالی از خلل است\nصراحی می ناب و سفینه غزل است",
-    interpretation:
-      "همراهی خوب، گنج شب چله است. کنار کسانی بمان که آرامش و روشنی می‌آورند.",
-  },
-  {
-    id: "5",
-    poem: "آسایش دو گیتی تفسیر این دو حرف است\nبا دوستان مروت با دشمنان مدارا",
-    interpretation:
-      "مدارا و مروت، راه عبور از سردی‌هاست. با نرمی رفتار کن تا گرمای یلدا در کارت جاری شود.",
-  },
-  {
-    id: "6",
-    poem: "هرگز نمی‌میرد آن که دلش زنده به عشق است\nثبت است بر جریده عالم دوام ما",
-    interpretation:
-      "عشق به کار و امید به آینده، نامت را زنده نگه می‌دارد. امشب نیت تازه کن و پیش برو.",
-  },
-  {
-    id: "7",
-    poem: "یوسف گم‌گشته باز آید به کنعان غم مخور\nکلبه احزان شود روزی گلستان غم مخور",
-    interpretation:
-      "دوران سخت می‌گذرد. آنچه از دست رفته می‌نماید، با صبر بازمی‌گردد؛ غم مخور.",
-  },
-  {
-    id: "8",
-    poem: "چو بشنوی سخن اهل دل مگو که خطاست\nسخن‌شناس نه‌ای جان من خطا اینجاست",
-    interpretation:
-      "به ندای درون و راهنمایی اهل دل گوش بسپار. فهم درست، کلید گشایش است.",
-  },
-  {
-    id: "9",
-    poem: "از صدای سخن عشق ندیدم خوش‌تر\nیادگاری که در این گنبد دوار بماند",
-    interpretation:
-      "اثر نیک و یاد خوش، ماندگارتر از هر چیز است. امشب را با بخشش و شادی به یادگار بگذار.",
-  },
-  {
-    id: "10",
-    poem: "دوش وقت سحر از غصه نجاتم دادند\nواندر آن ظلمت شب آب حیاتم دادند",
-    interpretation:
-      "پس از شب بلند، سپیده‌ای می‌رسد. نجات نزدیک است؛ امید را تا صبح نگه دار.",
-  },
-  {
-    id: "11",
-    poem: "اگر آن ترک شیرازی به دست آرد دل ما را\nبه خال هندویش بخشم سمرقند و بخارا را",
-    interpretation:
-      "دل‌بستگی راستین، ارزش هر فداکاری را دارد. آنچه برایت عزیز است را با شجاعت دنبال کن.",
-  },
-  {
-    id: "12",
-    poem: "رسید مژده که ایام غم نخواهد ماند\nچنان نماند و چنین نیز هم نخواهد ماند",
-    interpretation:
-      "نه غم ابدی است و نه شادی. یلدا می‌گذرد و روزهای روشن‌تر می‌آید؛ سبک باش و پیش برو.",
-  },
-];
+export type Fortune = HafezFortune;
 
-export function pickFortune(excludeId?: string): Fortune {
+export const fortunes: Fortune[] = hafezFortunes;
+
+export function pickFortune(excludeId?: number): Fortune {
   const pool =
-    excludeId && fortunes.length > 1
+    excludeId != null && fortunes.length > 1
       ? fortunes.filter((f) => f.id !== excludeId)
       : fortunes;
   const index = Math.floor(Math.random() * pool.length);
