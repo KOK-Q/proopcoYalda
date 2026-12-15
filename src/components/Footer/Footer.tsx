@@ -53,7 +53,7 @@ const footer = {
     {
       icon: InstagramIcon,
       label: "اینستاگرام",
-      href: "https://instagram.com/proop.co",
+      href: "https://instagram.com/proopco_",
     },
     { icon: Send, label: "تلگرام", href: "https://t.me/proopco" },
     { icon: BaleIcon, label: "بله", href: "https://ble.ir/proopco" },
