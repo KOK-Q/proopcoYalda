@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { SparkleIcon } from "@/components/SparkleIcon";
 import { StarOrnament } from "@/components/StarOrnament";
 import { pickFortune, type Fortune } from "@/lib/fortunes";
@@ -52,10 +52,22 @@ export function FortuneSection() {
   const [open, setOpen] = useState(false);
   const [fortune, setFortune] = useState<Fortune | null>(null);
 
+  // Warm the open-book asset so redraw / first open aren't blocked on decode
+  useEffect(() => {
+    const img = new window.Image();
+    img.src = "/open-divan-hafez.png";
+  }, []);
+
   const draw = useCallback((excludeId?: number) => {
     const next = pickFortune(excludeId);
     setFortune(next);
     setOpen(true);
+  }, []);
+
+  const handleClose = useCallback(() => setOpen(false), []);
+
+  const handleRedraw = useCallback(() => {
+    setFortune((current) => pickFortune(current?.id));
   }, []);
 
   return (
@@ -127,8 +139,8 @@ export function FortuneSection() {
         <FortuneModal
           fortune={fortune}
           open={open}
-          onClose={() => setOpen(false)}
-          onRedraw={() => draw(fortune.id)}
+          onClose={handleClose}
+          onRedraw={handleRedraw}
         />
       )}
     </section>

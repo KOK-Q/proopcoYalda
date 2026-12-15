@@ -111,6 +111,7 @@ function OpenFortuneBook({ fortune }: { fortune: Fortune }) {
         height={682}
         className="h-auto w-full object-contain drop-shadow-[0_24px_24px_rgba(0,0,0,0.48)]"
         decoding="async"
+        fetchPriority="high"
       />
 
       {/* Poem overlays — Iran Nastaliq, packed toward the book gutter */}
@@ -127,8 +128,8 @@ function OpenFortuneBook({ fortune }: { fortune: Fortune }) {
             "md:top-[12%] md:right-[17%] md:bottom-[23%] md:left-[51%] md:gap-[0.2em] md:px-0 md:pl-0",
           )}
         >
-          {rightPage.map((line) => (
-            <p key={line} className={poemLineClass}>
+          {rightPage.map((line, index) => (
+            <p key={`${fortune.id}-r-${index}`} className={poemLineClass}>
               {line}
             </p>
           ))}
@@ -142,8 +143,8 @@ function OpenFortuneBook({ fortune }: { fortune: Fortune }) {
             "md:top-[12%] md:right-[51%] md:bottom-[23%] md:left-[17%] md:gap-[0.2em] md:px-0 md:pl-0",
           )}
         >
-          {leftPage.map((line) => (
-            <p key={line} className={poemLineClass}>
+          {leftPage.map((line, index) => (
+            <p key={`${fortune.id}-l-${index}`} className={poemLineClass}>
               {line}
             </p>
           ))}
@@ -156,13 +157,16 @@ function OpenFortuneBook({ fortune }: { fortune: Fortune }) {
   );
 }
 
-/** Redraw sequence: content out → centered spinning star → star fade → new fortune in */
-type RedrawPhase = "idle" | "content-out" | "star" | "star-out" | "content-in";
+/**
+ * Redraw sequence (exactly 2s to interactive reveal):
+ * content out → spinning star → crossfade (star out + new fortune in) → idle
+ */
+type RedrawPhase = "idle" | "content-out" | "star" | "crossfade";
 
-const REDRAW_CONTENT_OUT_MS = 420;
-const REDRAW_STAR_HOLD_MS = 1100;
-const REDRAW_STAR_OUT_MS = 420;
-const REDRAW_CONTENT_IN_MS = 520;
+const REDRAW_CONTENT_OUT_MS = 280;
+const REDRAW_STAR_HOLD_MS = 1320;
+const REDRAW_CROSSFADE_MS = 400;
+/** 280 + 1320 + 400 = 2000ms */
 
 export function FortuneModal({
   fortune,
@@ -173,6 +177,9 @@ export function FortuneModal({
   const [shareHint, setShareHint] = useState("");
   const [phase, setPhase] = useState<RedrawPhase>("idle");
   const timersRef = useRef<number[]>([]);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  const onRedrawRef = useRef(onRedraw);
   const isClient = useIsClient();
 
   const clearRedrawTimers = () => {
@@ -186,19 +193,28 @@ export function FortuneModal({
     return id;
   };
 
+  // Keep latest callbacks without reading/writing refs during render
+  // (avoids react-hooks/refs), and without re-subscribing Escape/scroll.
+  useEffect(() => {
+    onCloseRef.current = onClose;
+    onRedrawRef.current = onRedraw;
+  }, [onClose, onRedraw]);
+
   const handleClose = () => {
     clearRedrawTimers();
     setPhase("idle");
-    onClose();
+    onCloseRef.current();
   };
 
+  // Lock scroll + Escape while open. Do NOT clear redraw timers on cleanup —
+  // parent re-renders must not abort the reveal mid-flight.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         clearRedrawTimers();
         setPhase("idle");
-        onClose();
+        onCloseRef.current();
       }
     };
     document.addEventListener("keydown", onKey);
@@ -206,9 +222,22 @@ export function FortuneModal({
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
-      clearRedrawTimers();
     };
-  }, [open, onClose]);
+  }, [open]);
+
+  // Only clear timers when the modal closes; phase is reset in handleClose.
+  useEffect(() => {
+    if (open) return;
+    clearRedrawTimers();
+  }, [open]);
+
+  // Keep the loading veil centered — no scroll under the star on mobile.
+  useEffect(() => {
+    if (phase === "idle") return;
+    const panel = panelRef.current;
+    if (!panel) return;
+    panel.scrollTop = 0;
+  }, [phase]);
 
   useEffect(() => {
     if (!shareHint) return;
@@ -221,9 +250,10 @@ export function FortuneModal({
   if (!open || !isClient) return null;
 
   const isRedrawing = phase !== "idle";
-  const showContent = phase === "idle" || phase === "content-out" || phase === "content-in";
-  const contentVisible = phase === "idle" || phase === "content-in";
-  const showStar = phase === "star" || phase === "star-out";
+  const showContent =
+    phase === "idle" || phase === "content-out" || phase === "crossfade";
+  const contentVisible = phase === "idle" || phase === "crossfade";
+  const showStar = phase === "star" || phase === "crossfade";
   const starVisible = phase === "star";
 
   const poemText = fortune.verses.join("\n");
@@ -253,7 +283,7 @@ export function FortuneModal({
     ).matches;
 
     if (reduceMotion) {
-      onRedraw();
+      onRedrawRef.current();
       return;
     }
 
@@ -261,19 +291,16 @@ export function FortuneModal({
     setPhase("content-out");
 
     queueTimeout(() => {
-      onRedraw();
+      onRedrawRef.current();
       setPhase("star");
 
       queueTimeout(() => {
-        setPhase("star-out");
+        // Crossfade: new fortune fades in while the star veil fades out
+        setPhase("crossfade");
 
         queueTimeout(() => {
-          setPhase("content-in");
-
-          queueTimeout(() => {
-            setPhase("idle");
-          }, REDRAW_CONTENT_IN_MS);
-        }, REDRAW_STAR_OUT_MS);
+          setPhase("idle");
+        }, REDRAW_CROSSFADE_MS);
       }, REDRAW_STAR_HOLD_MS);
     }, REDRAW_CONTENT_OUT_MS);
   };
@@ -288,13 +315,18 @@ export function FortuneModal({
     >
       <div
         className={cn(
-          "relative flex max-h-[calc(100dvh-24px)] w-[calc(100vw-24px)] flex-col overflow-x-hidden overflow-y-auto",
+          "relative flex max-h-[calc(100dvh-24px)] w-[calc(100vw-24px)] flex-col overflow-x-hidden",
+          // Lock scroll while the redraw star is showing (especially on mobile)
+          isRedrawing
+            ? "overflow-y-hidden overscroll-none"
+            : "overflow-y-auto overscroll-contain",
           "rounded-[22px] border border-[rgba(165,59,76,0.68)]",
           "bg-[radial-gradient(ellipse_at_22%_78%,rgba(83,21,33,0.25),transparent_38%),radial-gradient(ellipse_at_80%_34%,rgba(53,24,31,0.18),transparent_42%),linear-gradient(112deg,rgba(24,16,19,0.98),rgba(21,14,18,0.98))]",
           "shadow-[0_25px_100px_rgba(0,0,0,0.62)]",
           "md:h-[min(780px,calc(100vh-56px))] md:max-h-[min(780px,calc(100vh-56px))] md:w-[min(1282px,calc(100vw-56px))] md:overflow-hidden md:rounded-[34px]",
           "animate-in fade-in zoom-in-95 duration-400 motion-reduce:animate-none",
         )}
+        ref={panelRef}
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -312,7 +344,7 @@ export function FortuneModal({
           aria-hidden={!showStar}
           className={cn(
             "pointer-events-none absolute inset-0 z-30 overflow-hidden rounded-[inherit]",
-            "transition-opacity duration-500 ease-in-out motion-reduce:transition-none",
+            "transition-opacity duration-300 ease-in-out motion-reduce:transition-none",
             showStar && starVisible
               ? "opacity-100"
               : showStar
@@ -346,75 +378,78 @@ export function FortuneModal({
 
         <div
           className={cn(
-            "relative z-10 flex min-h-0 flex-col",
-            "max-md:gap-5 max-md:px-4 max-md:pb-8 max-md:pt-14",
-            "md:h-full md:flex-row md:items-center md:gap-6 md:px-10 md:pb-24 md:pt-12",
-            "transition-[opacity,transform] duration-500 ease-in-out motion-reduce:transition-none",
+            "relative z-10 grid min-h-0 w-full shrink-0 grid-cols-1",
+            "max-md:gap-5 max-md:px-4 max-md:pb-2 max-md:pt-14",
+            "md:h-full md:grid-cols-[42%_58%] md:grid-rows-[auto_minmax(0,1fr)] md:items-center md:gap-x-6 md:gap-y-5 md:px-10 md:pb-24 md:pt-12",
+            "transition-[opacity,transform] duration-300 ease-in-out motion-reduce:transition-none",
             showContent && contentVisible
               ? "translate-y-0 scale-100 opacity-100"
               : "pointer-events-none translate-y-2 scale-[0.98] opacity-0",
           )}
           aria-hidden={!contentVisible}
         >
-          {/* Mobile: title first. Desktop: texts left, book right. */}
+          {/* Mobile: star + title first. Desktop: top of left column. */}
+          <section
+            dir="rtl"
+            className="order-1 flex flex-col items-center text-center md:col-start-1 md:row-start-1"
+          >
+            <StarOrnament className="mb-2 w-full max-w-56 md:mb-4 md:max-w-none" />
+
+            <h2
+              id="fortune-modal-title"
+              className="w-full text-center text-[22px] leading-[1.45] font-extrabold text-text-primary sm:text-[27px] md:mb-0 md:text-[36px] lg:text-[40px]"
+            >
+              {modalCopy.headlineLead}{" "}
+              <span className="text-[#b84455]">{modalCopy.headlineAccent}</span>
+            </h2>
+          </section>
+
+          {/* Mobile: book after title. Desktop: right column. */}
           <div
             className={cn(
-              "order-2 flex w-full min-w-0 shrink-0 justify-center md:order-2",
+              "order-2 flex w-full min-w-0 shrink-0 justify-center",
               "max-md:-mx-4 max-md:w-[calc(100%+2rem)]",
-              "md:w-[58%]",
+              "md:col-start-2 md:row-span-2 md:row-start-1",
               contentVisible && "max-md:scale-[1.08]",
             )}
           >
-            <OpenFortuneBook key={fortune.id} fortune={fortune} />
+            <OpenFortuneBook fortune={fortune} />
           </div>
 
-          <div className="contents md:order-1 md:flex md:w-[42%] md:flex-col md:items-stretch md:justify-center md:gap-5">
-            <section
-              dir="rtl"
-              className="order-1 flex flex-col items-center text-center"
-            >
-              <StarOrnament className="mb-2 w-full max-w-56 md:mb-4 md:max-w-none" />
-
-              <h2
-                id="fortune-modal-title"
-                className="w-full text-center text-[22px] leading-[1.45] font-extrabold text-text-primary sm:text-[27px] md:mb-0 md:text-[36px] lg:text-[40px]"
-              >
-                {modalCopy.headlineLead}{" "}
-                <span className="text-[#b84455]">{modalCopy.headlineAccent}</span>
-              </h2>
-            </section>
-
-            <div
-              dir="rtl"
-              className={cn(
-                "order-3 w-full rounded-2xl border border-[rgba(135,86,91,0.38)] p-4 text-right",
-                "bg-[linear-gradient(135deg,rgba(42,27,32,0.8),rgba(35,22,27,0.88))]",
-                "sm:rounded-md sm:p-5 md:rounded-[28px] md:px-8 md:py-7",
-              )}
-            >
-              <div className="mb-2.5 flex items-center gap-2.5 text-gold md:mb-4.5 md:gap-3">
-                <BookOpen className="size-5 shrink-0 md:size-7" aria-hidden="true" />
-                <span className="text-lg font-semibold md:text-[25px]">
-                  {modalCopy.interpretationTitle}
-                </span>
-              </div>
-              <p
-                key={fortune.id}
-                className="text-[14px] leading-[1.85] font-normal text-[#e4dddd] sm:text-[15px] md:text-[20px] md:leading-[1.72] lg:text-[23px]"
-              >
-                {fortune.interpretation}
-              </p>
+          {/* Mobile: interpretation last. Desktop: under title in left column. */}
+          <div
+            dir="rtl"
+            className={cn(
+              "order-3 w-full rounded-2xl border border-[rgba(135,86,91,0.38)] p-4 text-right",
+              "bg-[linear-gradient(135deg,rgba(42,27,32,0.8),rgba(35,22,27,0.88))]",
+              "sm:rounded-md sm:p-5 md:col-start-1 md:row-start-2 md:rounded-[28px] md:px-8 md:py-7",
+            )}
+          >
+            <div className="mb-2.5 flex items-center gap-2.5 text-gold md:mb-4.5 md:gap-3">
+              <BookOpen className="size-5 shrink-0 md:size-7" aria-hidden="true" />
+              <span className="text-lg font-semibold md:text-[25px]">
+                {modalCopy.interpretationTitle}
+              </span>
             </div>
+            <p
+              key={fortune.id}
+              className="text-[14px] leading-[1.85] font-normal text-[#e4dddd] sm:text-[15px] md:text-[20px] md:leading-[1.72] lg:text-[23px]"
+            >
+              {fortune.interpretation}
+            </p>
           </div>
         </div>
 
         <div
           dir="rtl"
           className={cn(
-            "relative z-20 mt-auto flex flex-col items-center justify-center gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6",
-            "sm:flex-row sm:gap-5 sm:pb-5 sm:pt-2",
+            // Mobile: in-flow after content (no mt-auto — that pinned buttons over scroll)
+            "relative z-20 flex shrink-0 flex-col items-center justify-center gap-3 px-4 pt-4",
+            "pb-[max(1.25rem,env(safe-area-inset-bottom))]",
+            "sm:flex-row sm:gap-5 sm:pb-5 sm:pt-3",
+            // Desktop: unchanged — absolute bottom bar
             "md:absolute md:inset-x-0 md:bottom-8 md:mt-0 md:gap-7 md:pb-0 md:pt-0",
-            "transition-[opacity,transform] duration-500 ease-in-out motion-reduce:transition-none",
+            "transition-[opacity,transform] duration-300 ease-in-out motion-reduce:transition-none",
             showContent && contentVisible
               ? "translate-y-0 opacity-100"
               : "pointer-events-none translate-y-2 opacity-0",
