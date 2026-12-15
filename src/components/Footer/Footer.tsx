@@ -73,7 +73,7 @@ export function Footer() {
         className={cn(
           containerYalda,
           "flex min-h-0 flex-col items-center gap-5 py-7 text-center",
-          "md:min-h-[120px] md:flex-row md:items-center md:justify-between md:gap-8 md:py-8 md:text-start",
+          "md:min-h-30 md:flex-row md:items-center md:justify-between md:gap-8 md:py-8 md:text-start",
         )}
       >
         <div className="flex flex-col items-center gap-2 md:items-start">
@@ -83,7 +83,7 @@ export function Footer() {
               alt="PROOP.CO"
               width={160}
               height={36}
-              className="h-auto w-[140px] md:w-[160px]"
+              className="h-auto w-35 md:w-40"
             />
           </a>
           <p className="text-[12px] leading-[1.7] text-text-secondary">
@@ -91,7 +91,7 @@ export function Footer() {
           </p>
         </div>
 
-        <p className="text-[28px] font-semibold text-gold">{footer.greeting}</p>
+        <p className="font-nastaliq text-[40px] md:text-[60px] leading-[1.8] text-gold">{footer.greeting}</p>
 
         <div className="flex items-center gap-6 md:gap-5">
           {footer.socials.map((social) => (
