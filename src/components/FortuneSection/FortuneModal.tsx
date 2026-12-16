@@ -505,7 +505,8 @@ const handleShare = async () => {
           className={cn(
             "relative z-10 grid min-h-0 w-full shrink-0 grid-cols-1",
             "max-md:gap-5 max-md:px-4 max-md:pb-2 max-md:pt-14",
-            "md:h-full md:grid-cols-[42%_58%] md:grid-rows-[auto_minmax(0,1fr)] md:items-center md:gap-x-6 md:gap-y-5 md:px-10 md:pb-24 md:pt-12",
+            // Desktop: title on top-left; tabir + book share one row (aligned)
+            "md:h-full md:grid-cols-[42%_58%] md:grid-rows-[auto_minmax(0,1fr)] md:items-start md:gap-x-6 md:gap-y-0 md:px-10 md:pb-24 md:pt-12",
             "transition-[opacity,transform] duration-300 ease-in-out motion-reduce:transition-none",
             showContent && contentVisible
               ? "translate-y-0 scale-100 opacity-100"
@@ -518,7 +519,7 @@ const handleShare = async () => {
             dir="rtl"
             className="order-1 flex flex-col items-center text-center md:col-start-1 md:row-start-1"
           >
-            <StarOrnament className="mb-2 w-full max-w-56 md:mb-4 md:max-w-none" />
+            <StarOrnament className="mb-2 w-full max-w-56 md:mb-3 md:max-w-none" />
 
             <h2
               id="fortune-modal-title"
@@ -529,25 +530,25 @@ const handleShare = async () => {
             </h2>
           </section>
 
-          {/* Mobile: book after title. Desktop: right column. */}
+          {/* Mobile: book after title. Desktop: same row as tabir card. */}
           <div
             className={cn(
               "order-2 flex w-full min-w-0 shrink-0 justify-center",
               "max-md:-mx-4 max-md:w-[calc(100%+2rem)]",
-              "md:col-start-2 md:row-span-2 md:row-start-1",
+              "md:col-start-2 md:row-start-2 md:h-full md:items-center",
               contentVisible && "max-md:scale-[1.08]",
             )}
           >
             <OpenFortuneBook fortune={fortune} />
           </div>
 
-          {/* Mobile: interpretation last. Desktop: under title in left column. */}
+          {/* Mobile: interpretation last. Desktop: same row as book. */}
           <div
             dir="rtl"
             className={cn(
               "order-3 w-full rounded-2xl border border-[rgba(135,86,91,0.38)] p-4 text-right",
               "bg-[linear-gradient(135deg,rgba(42,27,32,0.8),rgba(35,22,27,0.88))]",
-              "sm:rounded-md sm:p-5 md:col-start-1 md:row-start-2 md:rounded-[28px] md:px-8 md:py-7",
+              "sm:rounded-md sm:p-5 md:col-start-1 md:row-start-2 md:self-center md:rounded-[28px] md:px-8 md:py-7",
             )}
           >
             <div className="mb-2.5 flex items-center gap-2.5 text-gold md:mb-4.5 md:gap-3">
