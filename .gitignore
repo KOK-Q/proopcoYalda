@@ -24,6 +24,9 @@
 .DS_Store
 *.pem
 
+# uploaded share posters (runtime data)
+.posters/
+
 # debug
 npm-debug.log*
 yarn-debug.log*
