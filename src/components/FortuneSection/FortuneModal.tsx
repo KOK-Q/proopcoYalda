@@ -11,8 +11,8 @@ import { FortuneShareSheet } from "@/components/FortuneSection/FortuneShareSheet
 import {
   downloadFortunePoster,
   renderFortunePoster,
-  SHARE_TEXT,
   shareFortunePosterNative,
+  SHARE_TEXT,
   uploadFortunePoster,
   type PreparedFortuneShare,
 } from "@/components/FortuneSection/poster";
@@ -338,38 +338,66 @@ export function FortuneModal({
   const showStar = phase === "star" || phase === "crossfade";
   const starVisible = phase === "star";
 
-  const handleShare = () => {
-    if (sharing || isRedrawing || !readyShare) return;
+  
+const handleShare = async () => {
+  if (sharing || isRedrawing || !readyShare) return;
+
+  const isMobile = window.matchMedia(
+    "(max-width: 767px)"
+  ).matches;
+
+  // Mobile: use the native OS share sheet
+  if (isMobile) {
+    if (typeof navigator.share !== "function") {
+      console.error("Native Share API is unavailable", {
+        secureContext: window.isSecureContext,
+        userAgent: navigator.userAgent,
+      });
+
+      setShareHint("اشتراک‌گذاری در این مرورگر پشتیبانی نمی‌شود");
+      return;
+    }
+
+    // Invoke native share immediately from the click handler.
+    const sharePromise = shareFortunePosterNative(
+      fortune,
+      readyShare
+    );
 
     setSharing(true);
-    // Halloween pattern: download + (mobile native share with link/file |
-    // desktop/fallback → custom sheet with messenger deep links).
-    void (async () => {
-      try {
-        downloadFortunePoster(readyShare.blob, fortune.id);
 
-        const isMobile = window.matchMedia("(max-width: 767px)").matches;
-        if (isMobile && typeof navigator.share === "function") {
-          const { shared } = await shareFortunePosterNative(
-            fortune,
-            readyShare,
-          );
-          if (shared) {
-            setShareHint(modalCopy.shared);
-            return;
-          }
-          // Native share blocked (e.g. HTTP / gesture) — fall back to sheet
-        }
+    try {
+      const result = await sharePromise;
 
-        setSheetOpen(true);
+      if (result.shared) {
         setShareHint(modalCopy.shared);
-      } catch {
-        setShareHint(modalCopy.downloadFailed);
-      } finally {
-        setSharing(false);
+      } else {
+        setShareHint("اشتراک‌گذاری انجام نشد");
       }
-    })();
-  };
+    } catch (error) {
+      console.error("Native share failed:", error);
+      setShareHint("اشتراک‌گذاری انجام نشد");
+    } finally {
+      setSharing(false);
+    }
+
+    return;
+  }
+
+  // Desktop: keep the existing custom modal
+  setSharing(true);
+
+  try {
+    downloadFortunePoster(readyShare.blob, fortune.id);
+    setSheetOpen(true);
+    setShareHint(modalCopy.shared);
+  } catch {
+    setShareHint(modalCopy.downloadFailed);
+  } finally {
+    setSharing(false);
+  }
+};
+
 
   const handleRedraw = () => {
     if (isRedrawing) return;

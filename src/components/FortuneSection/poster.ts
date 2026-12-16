@@ -44,7 +44,10 @@ function fontFamilyFromCssVar(varName: string) {
     .trim();
   if (!value) return null;
   // next/font may yield a quoted stack — take the first face only
-  const first = value.split(",")[0].trim().replace(/^["']|["']$/g, "");
+  const first = value
+    .split(",")[0]
+    .trim()
+    .replace(/^["']|["']$/g, "");
   return first || null;
 }
 
@@ -207,9 +210,7 @@ export async function renderFortunePoster(fortune: Fortune): Promise<Blob> {
   const uiFace = fontFamilyFromCssVar("--font-vazirmatn");
   const uiFamily = ordinaryFontStack(uiFace);
   const poemFace = fontFamilyFromCssVar("--font-iran-nastaliq");
-  const poemFamily = poemFace
-    ? `"${poemFace}", Tahoma, serif`
-    : uiFamily;
+  const poemFamily = poemFace ? `"${poemFace}", Tahoma, serif` : uiFamily;
 
   await Promise.all([
     document.fonts.load(`800 56px ${uiFamily}`, "فال شما در شب یلدا"),
@@ -410,45 +411,51 @@ export type PreparedFortuneShare = {
 };
 
 /**
- * Mobile Web Share — /p/<id> link (poster as OG) + PNG file when allowed.
- * Same pattern as Halloween result-step.
+ * Mobile OS share sheet — /p/<id> link first (poster via OG), then retry with
+ * the PNG attached when the platform allows it.
  */
 export async function shareFortunePosterNative(
   fortune: Fortune,
   prepared: PreparedFortuneShare,
 ): Promise<{ shared: boolean }> {
+  if (typeof navigator.share !== "function") return { shared: false };
+
   const { blob, url } = prepared;
-  const payload: ShareData = {
+  const linkOnly: ShareData = {
     title: SHARE_TITLE,
     text: SHARE_TEXT,
     url,
   };
 
-  let data: ShareData = payload;
+  const attempts: ShareData[] = [linkOnly];
   try {
     const file = new File([blob], posterFileName(fortune.id), {
       type: "image/png",
     });
-    if (navigator.canShare?.({ files: [file], ...payload })) {
-      data = { ...payload, files: [file] };
+    if (navigator.canShare?.({ files: [file], ...linkOnly })) {
+      attempts.unshift({ ...linkOnly, files: [file] });
     } else if (navigator.canShare?.({ files: [file] })) {
-      data = {
+      attempts.unshift({
         title: SHARE_TITLE,
         text: `${SHARE_TEXT}\n${url}`,
         files: [file],
-      };
+      });
     }
   } catch {
-    /* link alone still carries the OG preview */
+    /* link-only attempts still run */
   }
 
-  try {
-    await navigator.share(data);
-    return { shared: true };
-  } catch (err) {
-    if (err instanceof DOMException && err.name === "AbortError") {
+  for (const data of attempts) {
+    try {
+      await navigator.share(data);
       return { shared: true };
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        return { shared: false };
+      }
+      // NotAllowedError / DataError — try the next payload
     }
-    return { shared: false };
   }
+
+  return { shared: false };
 }
