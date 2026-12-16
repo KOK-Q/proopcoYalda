@@ -33,6 +33,9 @@ COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
+# Writable store for fortune poster uploads (/p/<id> OG images)
+RUN mkdir -p /app/.posters && chown nextjs:nodejs /app/.posters
+
 USER nextjs
 EXPOSE 3000
 CMD ["node", "server.js"]

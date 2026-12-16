@@ -301,8 +301,9 @@ export function FortuneModal({
     return () => clearTimeout(id);
   }, [shareHint]);
 
-  // Render + upload while the user reads the fal so the tap only shares the
-  // ready /p/<id> link (poster is the OG image on that page).
+  // Render (and upload when possible) while the user reads the fal.
+  // Enable share as soon as the PNG blob is ready — do not block the button
+  // on upload (production Docker used to fail mkdir .posters and leave share dead).
   useEffect(() => {
     if (!open) return;
 
@@ -311,10 +312,23 @@ export function FortuneModal({
 
     void (async () => {
       const blob = await renderFortunePoster(fortune);
-      const url = await uploadFortunePoster(blob, fortuneId);
-      if (!cancelled) setPreparedShare({ fortuneId, blob, url });
+      if (cancelled) return;
+
+      // Blob alone is enough to enable the button; prefer /p/<id> when upload works.
+      setPreparedShare({
+        fortuneId,
+        blob,
+        url: window.location.origin,
+      });
+
+      try {
+        const url = await uploadFortunePoster(blob, fortuneId);
+        if (!cancelled) setPreparedShare({ fortuneId, blob, url });
+      } catch {
+        /* keep origin fallback — share sheet / native share still work */
+      }
     })().catch(() => {
-      /* share stays disabled until a later successful prepare */
+      /* render failed — share stays disabled */
     });
 
     return () => {

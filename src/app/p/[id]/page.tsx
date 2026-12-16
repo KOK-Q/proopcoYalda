@@ -7,6 +7,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fortunes } from "@/lib/fortunes";
 import { event } from "@/lib/event";
+import { resolvePostersDir } from "@/lib/posters-dir";
 import { PosterRedirect } from "./poster-redirect";
 
 /**
@@ -16,7 +17,6 @@ import { PosterRedirect } from "./poster-redirect";
  * Request-time (uploaded files + dynamic id). Cache Components: no `dynamic`
  * segment config — use Suspense + connection() instead.
  */
-const DIR = path.join(process.cwd(), ".posters");
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://proopco.me";
 
 type PosterRecord = { fortuneId: number };
@@ -24,8 +24,9 @@ type PosterRecord = { fortuneId: number };
 async function loadRecord(id: string): Promise<PosterRecord | null> {
   if (!/^[0-9a-f]{12}$/.test(id)) return null;
   try {
+    const dir = await resolvePostersDir();
     const rec = JSON.parse(
-      await readFile(path.join(DIR, `${id}.json`), "utf8"),
+      await readFile(path.join(dir, `${id}.json`), "utf8"),
     ) as PosterRecord;
     if (!fortunes.some((f) => f.id === rec.fortuneId)) return null;
     return rec;
