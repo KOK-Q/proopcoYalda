@@ -7,6 +7,7 @@ import { StarOrnament } from "@/components/StarOrnament";
 import type { Fortune } from "@/lib/fortunes";
 import { btnFortune, btnPrimary, btnSecondary } from "@/lib/ui";
 import { cn } from "@/lib/utils";
+import { saveFortunePoster } from "@/components/FortuneSection/poster";
 
 type FortuneModalProps = {
   fortune: Fortune;
@@ -45,7 +46,8 @@ const modalCopy = {
   interpretationTitle: "تعبیر فال",
   redraw: "گرفتن فال جدید",
   share: "اشتراک‌گذاری فال",
-  copied: "کپی شد",
+  downloaded: "پوستر ذخیره شد",
+  downloadFailed: "ساخت پوستر نشد",
 };
 
 const poemLineClass =
@@ -129,7 +131,7 @@ function OpenFortuneBook({ fortune }: { fortune: Fortune }) {
           alt="طومار فال"
           width={819}
           height={545}
-          className="h-auto w-full object-contain drop-shadow-[0_24px_24px_rgba(0,0,0,0.48)]"
+          className="h-[clamp(320px,90vw,480px)] w-full object-fill drop-shadow-[0_24px_24px_rgba(0,0,0,0.48)]"
           decoding="async"
           fetchPriority="high"
         />
@@ -214,6 +216,7 @@ export function FortuneModal({
   onRedraw,
 }: FortuneModalProps) {
   const [shareHint, setShareHint] = useState("");
+  const [sharing, setSharing] = useState(false);
   const [phase, setPhase] = useState<RedrawPhase>("idle");
   const timersRef = useRef<number[]>([]);
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -295,22 +298,16 @@ export function FortuneModal({
   const showStar = phase === "star" || phase === "crossfade";
   const starVisible = phase === "star";
 
-  const poemText = fortune.verses.join("\n");
-  const shareText = `${poemText}\n\n${modalCopy.interpretationTitle}:\n${fortune.interpretation}\n\n— پراپکو | شب یلدا`;
-
   const handleShare = async () => {
+    if (sharing || isRedrawing) return;
+    setSharing(true);
     try {
-      if (navigator.share) {
-        await navigator.share({
-          title: `${modalCopy.headlineLead} ${modalCopy.headlineAccent}`,
-          text: shareText,
-        });
-        return;
-      }
-      await navigator.clipboard.writeText(shareText);
-      setShareHint(modalCopy.copied);
+      await saveFortunePoster(fortune);
+      setShareHint(modalCopy.downloaded);
     } catch {
-      // User cancelled share or clipboard unavailable — ignore.
+      setShareHint(modalCopy.downloadFailed);
+    } finally {
+      setSharing(false);
     }
   };
 
@@ -513,7 +510,8 @@ export function FortuneModal({
           <button
             type="button"
             onClick={handleShare}
-            disabled={isRedrawing}
+            disabled={isRedrawing || sharing}
+            aria-busy={sharing}
             className={cn(
               btnSecondary,
               "box-border h-13 w-[min(100%,260px)] min-h-13 min-w-[min(100%,260px)] max-w-65 shrink-0",
