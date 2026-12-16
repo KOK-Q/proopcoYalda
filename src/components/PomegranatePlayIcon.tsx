@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+import pomegranatePlay from "../../public/pomegranate-play.png";
 
 type PomegranatePlayIconProps = {
   className?: string;
@@ -7,6 +8,7 @@ type PomegranatePlayIconProps = {
 
 /**
  * Photoreal pomegranate — no play glyph; bob + glow invite a click.
+ * Static import so replacing the PNG changes the hashed URL (no stale cache).
  */
 export function PomegranatePlayIcon({ className }: PomegranatePlayIconProps) {
   return (
@@ -24,10 +26,8 @@ export function PomegranatePlayIcon({ className }: PomegranatePlayIconProps) {
         )}
       />
       <Image
-        src="/pomegranate-play.png"
+        src={pomegranatePlay}
         alt=""
-        width={320}
-        height={320}
         className="relative z-1 size-full object-contain drop-shadow-[0_10px_22px_rgba(76,33,32,0.55)]"
         aria-hidden="true"
         priority={false}
