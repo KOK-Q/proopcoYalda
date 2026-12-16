@@ -40,6 +40,13 @@ const vazirmatn = Vazirmatn({
   weight: ["400", "500", "600", "700"],
 });
 
+const iranNastaliq = localFont({
+  src: "./fonts/IranNastaliq.ttf",
+  variable: "--font-iran-nastaliq",
+  display: "block",
+  adjustFontFallback: false,
+});
+
 export const metadata: Metadata = {
   title: event.name,
   description: event.description,
@@ -55,17 +62,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="fa"
       dir="rtl"
-      className={`${geistMono.variable} ${yekanBakh.variable} ${poppinsDigits.variable} ${vazirmatn.variable} h-full antialiased`}
+      className={`${geistMono.variable} ${yekanBakh.variable} ${poppinsDigits.variable} ${vazirmatn.variable} ${iranNastaliq.variable} h-full antialiased`}
     >
-      <head>
-        <link
-          rel="preload"
-          href="/fonts/IranNastaliq.ttf"
-          as="font"
-          type="font/ttf"
-          crossOrigin="anonymous"
-        />
-      </head>
       <body className="flex min-h-dvh flex-col text-text-primary">
         {children}
       </body>
