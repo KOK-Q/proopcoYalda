@@ -7,7 +7,15 @@ import { StarOrnament } from "@/components/StarOrnament";
 import type { Fortune } from "@/lib/fortunes";
 import { btnFortune, btnPrimary, btnSecondary } from "@/lib/ui";
 import { cn } from "@/lib/utils";
-import { saveFortunePoster } from "@/components/FortuneSection/poster";
+import { FortuneShareSheet } from "@/components/FortuneSection/FortuneShareSheet";
+import {
+  downloadFortunePoster,
+  renderFortunePoster,
+  SHARE_TEXT,
+  shareFortunePosterNative,
+  uploadFortunePoster,
+  type PreparedFortuneShare,
+} from "@/components/FortuneSection/poster";
 
 type FortuneModalProps = {
   fortune: Fortune;
@@ -47,6 +55,8 @@ const modalCopy = {
   redraw: "گرفتن فال جدید",
   share: "اشتراک‌گذاری فال",
   downloaded: "پوستر ذخیره شد",
+  shared: "پوستر و لینک آماده شد",
+  linkCopied: "لینک کپی شد",
   downloadFailed: "ساخت پوستر نشد",
 };
 
@@ -217,6 +227,10 @@ export function FortuneModal({
 }: FortuneModalProps) {
   const [shareHint, setShareHint] = useState("");
   const [sharing, setSharing] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [preparedShare, setPreparedShare] = useState<
+    (PreparedFortuneShare & { fortuneId: number }) | null
+  >(null);
   const [phase, setPhase] = useState<RedrawPhase>("idle");
   const timersRef = useRef<number[]>([]);
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -287,28 +301,74 @@ export function FortuneModal({
     return () => clearTimeout(id);
   }, [shareHint]);
 
+  // Render + upload while the user reads the fal so the tap only shares the
+  // ready /p/<id> link (poster is the OG image on that page).
+  useEffect(() => {
+    if (!open) return;
+
+    let cancelled = false;
+    const fortuneId = fortune.id;
+
+    void (async () => {
+      const blob = await renderFortunePoster(fortune);
+      const url = await uploadFortunePoster(blob, fortuneId);
+      if (!cancelled) setPreparedShare({ fortuneId, blob, url });
+    })().catch(() => {
+      /* share stays disabled until a later successful prepare */
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, fortune]);
+
   useEffect(() => () => clearRedrawTimers(), []);
 
   if (!open || !isClient) return null;
 
   const isRedrawing = phase !== "idle";
+  const readyShare =
+    preparedShare && preparedShare.fortuneId === fortune.id
+      ? preparedShare
+      : null;
+  const shareReady = readyShare !== null;
   const showContent =
     phase === "idle" || phase === "content-out" || phase === "crossfade";
   const contentVisible = phase === "idle" || phase === "crossfade";
   const showStar = phase === "star" || phase === "crossfade";
   const starVisible = phase === "star";
 
-  const handleShare = async () => {
-    if (sharing || isRedrawing) return;
+  const handleShare = () => {
+    if (sharing || isRedrawing || !readyShare) return;
+
     setSharing(true);
-    try {
-      await saveFortunePoster(fortune);
-      setShareHint(modalCopy.downloaded);
-    } catch {
-      setShareHint(modalCopy.downloadFailed);
-    } finally {
-      setSharing(false);
-    }
+    // Halloween pattern: download + (mobile native share with link/file |
+    // desktop/fallback → custom sheet with messenger deep links).
+    void (async () => {
+      try {
+        downloadFortunePoster(readyShare.blob, fortune.id);
+
+        const isMobile = window.matchMedia("(max-width: 767px)").matches;
+        if (isMobile && typeof navigator.share === "function") {
+          const { shared } = await shareFortunePosterNative(
+            fortune,
+            readyShare,
+          );
+          if (shared) {
+            setShareHint(modalCopy.shared);
+            return;
+          }
+          // Native share blocked (e.g. HTTP / gesture) — fall back to sheet
+        }
+
+        setSheetOpen(true);
+        setShareHint(modalCopy.shared);
+      } catch {
+        setShareHint(modalCopy.downloadFailed);
+      } finally {
+        setSharing(false);
+      }
+    })();
   };
 
   const handleRedraw = () => {
@@ -342,6 +402,7 @@ export function FortuneModal({
   };
 
   return createPortal(
+    <>
     <div
       className="fixed inset-0 z-100 flex items-center justify-center bg-black/55 p-3 backdrop-blur-[5px] md:p-7"
       role="dialog"
@@ -510,8 +571,8 @@ export function FortuneModal({
           <button
             type="button"
             onClick={handleShare}
-            disabled={isRedrawing || sharing}
-            aria-busy={sharing}
+            disabled={isRedrawing || sharing || !shareReady}
+            aria-busy={sharing || !shareReady}
             className={cn(
               btnSecondary,
               "box-border h-13 w-[min(100%,260px)] min-h-13 min-w-[min(100%,260px)] max-w-65 shrink-0",
@@ -524,7 +585,15 @@ export function FortuneModal({
           </button>
         </div>
       </div>
-    </div>,
+    </div>
+    <FortuneShareSheet
+      open={sheetOpen && Boolean(readyShare)}
+      onOpenChange={setSheetOpen}
+      text={SHARE_TEXT}
+      url={readyShare?.url ?? ""}
+      onCopied={() => setShareHint(modalCopy.linkCopied)}
+    />
+    </>,
     document.body,
   );
 }

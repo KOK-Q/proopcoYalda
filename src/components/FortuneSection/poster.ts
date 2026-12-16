@@ -374,9 +374,81 @@ export function downloadFortunePoster(blob: Blob, fortuneId: number) {
   downloadBlob(blob, `proopco-yalda-fal-${fortuneId}.png`);
 }
 
+export function posterFileName(fortuneId: number) {
+  return `proopco-yalda-fal-${fortuneId}.png`;
+}
+
+/** Upload a rendered poster and return the public /p/<id> share URL. */
+export async function uploadFortunePoster(
+  blob: Blob,
+  fortuneId: number,
+): Promise<string> {
+  const res = await fetch(`/api/poster?f=${fortuneId}`, {
+    method: "POST",
+    headers: { "content-type": "image/png" },
+    body: blob,
+  });
+  if (!res.ok) throw new Error("upload failed");
+  const { id } = (await res.json()) as { id: string };
+  return `${window.location.origin}/p/${id}`;
+}
+
 /** Render and trigger a file download for the current fortune. */
 export async function saveFortunePoster(fortune: Fortune) {
   const blob = await renderFortunePoster(fortune);
   downloadFortunePoster(blob, fortune.id);
   return blob;
+}
+
+export const SHARE_TITLE = "شب یلدا | پراپکو";
+export const SHARE_TEXT = "فال یلدای من از پراپکو — تو هم فال بگیر!";
+
+export type PreparedFortuneShare = {
+  blob: Blob;
+  /** Public /p/<id> page — OG image is the uploaded poster. */
+  url: string;
+};
+
+/**
+ * Mobile Web Share — /p/<id> link (poster as OG) + PNG file when allowed.
+ * Same pattern as Halloween result-step.
+ */
+export async function shareFortunePosterNative(
+  fortune: Fortune,
+  prepared: PreparedFortuneShare,
+): Promise<{ shared: boolean }> {
+  const { blob, url } = prepared;
+  const payload: ShareData = {
+    title: SHARE_TITLE,
+    text: SHARE_TEXT,
+    url,
+  };
+
+  let data: ShareData = payload;
+  try {
+    const file = new File([blob], posterFileName(fortune.id), {
+      type: "image/png",
+    });
+    if (navigator.canShare?.({ files: [file], ...payload })) {
+      data = { ...payload, files: [file] };
+    } else if (navigator.canShare?.({ files: [file] })) {
+      data = {
+        title: SHARE_TITLE,
+        text: `${SHARE_TEXT}\n${url}`,
+        files: [file],
+      };
+    }
+  } catch {
+    /* link alone still carries the OG preview */
+  }
+
+  try {
+    await navigator.share(data);
+    return { shared: true };
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      return { shared: true };
+    }
+    return { shared: false };
+  }
 }
