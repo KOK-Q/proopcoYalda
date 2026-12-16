@@ -63,7 +63,7 @@ export function Header() {
           : "border-b border-transparent bg-transparent",
       ].join(" ")}
     >
-      <div className={`${containerYalda} flex h-[72px] items-center justify-between md:h-[88px]`}>
+      <div className={`${containerYalda} flex h-18 items-center justify-between md:h-22`}>
 
         <nav
           aria-label="ناوبری اصلی"
@@ -93,7 +93,7 @@ export function Header() {
             width={160}
             height={36}
             priority
-            className="h-auto w-[132px] md:w-[160px]"
+            className="h-auto w-33] md:w-40"
           />
         </a>
 

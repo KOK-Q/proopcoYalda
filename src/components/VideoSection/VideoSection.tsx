@@ -52,8 +52,8 @@ export function VideoSection() {
 
         {/* Video card — 9:16 portrait; physical left on desktop */}
         <div className="order-2 flex justify-center lg:order-1 lg:justify-start">
-          <div className="relative w-[min(100%,220px)] overflow-hidden rounded-md border border-border bg-surface sm:w-[260px] md:w-[300px] md:rounded-[24px] lg:w-[320px]">
-            <div className="relative aspect-[9/16] bg-linear-to-br from-surface-raised to-bg-secondary">
+          <div className="relative w-[min(100%,220px)] overflow-hidden rounded-md border border-border bg-surface sm:w-65 md:w-75 md:rounded-[24px] lg:w-[320px]">
+            <div className="relative aspect-9/16 bg-linear-to-br from-surface-raised to-bg-secondary">
               {/* Decorative poster stand-in */}
               <div
                 className="absolute inset-0 opacity-40"

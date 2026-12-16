@@ -502,8 +502,8 @@ export function FortuneModal({
             className={cn(
               btnPrimary,
               btnFortune,
-              "box-border h-13 w-[min(100%,260px)] min-h-13 min-w-[min(100%,260px)] max-w-[260px] shrink-0",
-              "sm:h-auto sm:min-h-[52px] sm:w-[232px] sm:min-w-[232px] sm:max-w-none",
+              "box-border h-13 w-[min(100%,260px)] min-h-13 min-w-[min(100%,260px)] max-w-65 shrink-0",
+              "sm:h-auto sm:min-h-13 sm:w-58 sm:min-w-58 sm:max-w-none",
               "disabled:pointer-events-none disabled:opacity-80",
             )}
           >
@@ -516,8 +516,8 @@ export function FortuneModal({
             disabled={isRedrawing}
             className={cn(
               btnSecondary,
-              "box-border h-13 w-[min(100%,260px)] min-h-13 min-w-[min(100%,260px)] max-w-[260px] shrink-0",
-              "sm:h-auto sm:min-h-[52px] sm:w-[232px] sm:min-w-[232px] sm:max-w-none",
+              "box-border h-13 w-[min(100%,260px)] min-h-13 min-w-[min(100%,260px)] max-w-65 shrink-0",
+              "sm:h-auto sm:min-h-13 sm:w-58 sm:min-w-58 sm:max-w-none",
               "disabled:pointer-events-none disabled:opacity-80",
             )}
           >
