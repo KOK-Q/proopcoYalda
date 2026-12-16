@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { PomegranatePlayIcon } from "@/components/PomegranatePlayIcon";
 import { containerYalda } from "@/lib/ui";
 import { cn } from "@/lib/utils";
@@ -15,8 +15,26 @@ const videoCopy = {
   soon: "به‌زودی ویدیو اضافه می‌شود",
 };
 
+const videoUrl = process.env.NEXT_PUBLIC_YALDA_VIDEO_URL?.trim() ?? "";
+
 export function VideoSection() {
   const [hint, setHint] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  const handlePlay = () => {
+    if (!videoUrl) {
+      setHint(true);
+      return;
+    }
+    setPlaying(true);
+    const el = videoRef.current;
+    if (el) {
+      void el.play().catch(() => {
+        /* autoplay policies — user can tap native controls */
+      });
+    }
+  };
 
   return (
     <section id="yalda-video" className="scroll-mt-24 py-8 md:py-10 lg:py-12">
@@ -54,36 +72,54 @@ export function VideoSection() {
         <div className="order-2 flex justify-center lg:order-1 lg:justify-start">
           <div className="relative w-[min(100%,220px)] overflow-hidden rounded-md border border-border bg-surface sm:w-65 md:w-75 md:rounded-[24px] lg:w-[320px]">
             <div className="relative aspect-9/16 bg-linear-to-br from-surface-raised to-bg-secondary">
-              {/* Decorative poster stand-in */}
-              <div
-                className="absolute inset-0 opacity-40"
-                style={{
-                  backgroundImage:
-                    "radial-gradient(circle at 30% 40%, rgba(156,54,62,0.35), transparent 55%), radial-gradient(circle at 70% 60%, rgba(221,160,110,0.12), transparent 50%)",
-                }}
-              />
+              {videoUrl ? (
+                <video
+                  ref={videoRef}
+                  src={videoUrl}
+                  className="absolute inset-0 size-full object-cover"
+                  playsInline
+                  controls={playing}
+                  preload="metadata"
+                  onPlay={() => setPlaying(true)}
+                  onPause={() => setPlaying(false)}
+                  onEnded={() => setPlaying(false)}
+                />
+              ) : (
+                <div
+                  className="absolute inset-0 opacity-40"
+                  style={{
+                    backgroundImage:
+                      "radial-gradient(circle at 30% 40%, rgba(156,54,62,0.35), transparent 55%), radial-gradient(circle at 70% 60%, rgba(221,160,110,0.12), transparent 50%)",
+                  }}
+                />
+              )}
 
-              <button
-                type="button"
-                onClick={() => setHint(true)}
-                aria-label={videoCopy.playLabel}
-                className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 transition-opacity duration-250 hover:opacity-95"
-              >
-                <PomegranatePlayIcon className="size-18 md:size-20" />
-                {hint && (
-                  <span className="rounded-full border border-border bg-bg-secondary/90 px-4 py-1.5 text-[12px] text-text-secondary">
-                    {videoCopy.soon}
-                  </span>
-                )}
-              </button>
+              {!playing && (
+                <button
+                  type="button"
+                  onClick={handlePlay}
+                  aria-label={videoCopy.playLabel}
+                  className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 transition-opacity duration-250 hover:opacity-95"
+                >
+                  <PomegranatePlayIcon className="size-18 md:size-20" />
+                  {hint && !videoUrl && (
+                    <span className="rounded-full border border-border bg-bg-secondary/90 px-4 py-1.5 text-[12px] text-text-secondary">
+                      {videoCopy.soon}
+                    </span>
+                  )}
+                </button>
+              )}
 
-              {/* Fake bottom controls bar */}
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-linear-to-t from-black/50 to-transparent" />
-              <div className="pointer-events-none absolute inset-x-4 bottom-3 flex items-center gap-2">
-                <span className="h-1 flex-1 rounded-full bg-white/20">
-                  <span className="block h-full w-1/5 rounded-full bg-primary" />
-                </span>
-              </div>
+              {!playing && (
+                <>
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-linear-to-t from-black/50 to-transparent" />
+                  <div className="pointer-events-none absolute inset-x-4 bottom-3 flex items-center gap-2">
+                    <span className="h-1 flex-1 rounded-full bg-white/20">
+                      <span className="block h-full w-1/5 rounded-full bg-primary" />
+                    </span>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>
