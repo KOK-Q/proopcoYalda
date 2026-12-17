@@ -209,15 +209,18 @@ function OpenFortuneBook({ fortune }: { fortune: Fortune }) {
 }
 
 /**
- * Redraw sequence (exactly 2s to interactive reveal):
- * content out → spinning star → crossfade (star out + new fortune in) → idle
+ * Open reveal: spinning star → crossfade (star out + fortune in) → idle
+ * Redraw: content out → spinning star → crossfade → idle (exactly 2s)
  */
 type RedrawPhase = "idle" | "content-out" | "star" | "crossfade";
+
+const OPEN_STAR_HOLD_MS = 980;
+const OPEN_CROSSFADE_MS = 480;
 
 const REDRAW_CONTENT_OUT_MS = 280;
 const REDRAW_STAR_HOLD_MS = 1320;
 const REDRAW_CROSSFADE_MS = 400;
-/** 280 + 1320 + 400 = 2000ms */
+/** redraw: 280 + 1320 + 400 = 2000ms */
 
 export function FortuneModal({
   fortune,
@@ -231,7 +234,12 @@ export function FortuneModal({
   const [preparedShare, setPreparedShare] = useState<
     (PreparedFortuneShare & { fortuneId: number }) | null
   >(null);
-  const [phase, setPhase] = useState<RedrawPhase>("idle");
+  // Start behind the star veil so the first paint never flashes the fortune.
+  const [phase, setPhase] = useState<RedrawPhase>("star");
+  // Bumps only when an animated open reveal should run (not on reduce-motion).
+  const [revealGen, setRevealGen] = useState(0);
+  // false so the first `open` still counts as a transition into the reveal.
+  const [wasOpen, setWasOpen] = useState(false);
   const timersRef = useRef<number[]>([]);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const onCloseRef = useRef(onClose);
@@ -249,6 +257,24 @@ export function FortuneModal({
     return id;
   };
 
+  // Adjust phase when `open` flips — avoids setState-in-effect cascading renders.
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (!open) {
+      setPhase("star");
+    } else {
+      const reduceMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduceMotion) {
+        setPhase("idle");
+      } else {
+        setPhase("star");
+        setRevealGen((gen) => gen + 1);
+      }
+    }
+  }
+
   // Keep latest callbacks without reading/writing refs during render
   // (avoids react-hooks/refs), and without re-subscribing Escape/scroll.
   useEffect(() => {
@@ -258,7 +284,7 @@ export function FortuneModal({
 
   const handleClose = () => {
     clearRedrawTimers();
-    setPhase("idle");
+    setPhase("star");
     onCloseRef.current();
   };
 
@@ -269,7 +295,7 @@ export function FortuneModal({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         clearRedrawTimers();
-        setPhase("idle");
+        setPhase("star");
         onCloseRef.current();
       }
     };
@@ -281,11 +307,23 @@ export function FortuneModal({
     };
   }, [open]);
 
-  // Only clear timers when the modal closes; phase is reset in handleClose.
+  // Schedule the open reveal timers only; phase is primed above when `open` changes.
   useEffect(() => {
-    if (open) return;
+    if (!open || revealGen === 0) {
+      if (!open) clearRedrawTimers();
+      return;
+    }
+
     clearRedrawTimers();
-  }, [open]);
+    queueTimeout(() => {
+      setPhase("crossfade");
+      queueTimeout(() => {
+        setPhase("idle");
+      }, OPEN_CROSSFADE_MS);
+    }, OPEN_STAR_HOLD_MS);
+
+    return () => clearRedrawTimers();
+  }, [open, revealGen]);
 
   // Keep the loading veil centered — no scroll under the star on mobile.
   useEffect(() => {
@@ -446,7 +484,10 @@ const handleShare = async () => {
   return createPortal(
     <>
     <div
-      className="fixed inset-0 z-100 flex items-center justify-center bg-black/55 p-3 backdrop-blur-[5px] md:p-7"
+      className={cn(
+        "fixed inset-0 z-100 flex items-center justify-center bg-black/55 p-3 backdrop-blur-[5px] md:p-7",
+        "animate-in fade-in duration-500 ease-out motion-reduce:animate-none",
+      )}
       role="dialog"
       aria-modal="true"
       aria-labelledby="fortune-modal-title"
@@ -463,7 +504,7 @@ const handleShare = async () => {
           "bg-[radial-gradient(ellipse_at_22%_78%,rgba(83,21,33,0.25),transparent_38%),radial-gradient(ellipse_at_80%_34%,rgba(53,24,31,0.18),transparent_42%),linear-gradient(112deg,rgba(24,16,19,0.98),rgba(21,14,18,0.98))]",
           "shadow-[0_25px_100px_rgba(0,0,0,0.62)]",
           "md:h-[min(780px,calc(100vh-56px))] md:max-h-[min(780px,calc(100vh-56px))] md:w-[min(1282px,calc(100vw-56px))] md:overflow-hidden md:rounded-[34px]",
-          "animate-in fade-in zoom-in-95 duration-400 motion-reduce:animate-none",
+          "animate-in fade-in zoom-in-95 slide-in-from-bottom-3 duration-500 ease-out motion-reduce:animate-none",
         )}
         ref={panelRef}
         onClick={(e) => e.stopPropagation()}
@@ -483,7 +524,7 @@ const handleShare = async () => {
           aria-hidden={!showStar}
           className={cn(
             "pointer-events-none absolute inset-0 z-30 overflow-hidden rounded-[inherit]",
-            "transition-opacity duration-300 ease-in-out motion-reduce:transition-none",
+            "transition-opacity duration-500 ease-out motion-reduce:transition-none",
             showStar && starVisible
               ? "opacity-100"
               : showStar
@@ -521,10 +562,10 @@ const handleShare = async () => {
             "max-md:gap-5 max-md:px-4 max-md:pb-2 max-md:pt-14",
             // Desktop: title on top-left; tabir + book share one row (aligned)
             "md:h-full md:grid-cols-[42%_58%] md:grid-rows-[auto_minmax(0,1fr)] md:items-start md:gap-x-6 md:gap-y-0 md:px-10 md:pb-24 md:pt-12",
-            "transition-[opacity,transform] duration-300 ease-in-out motion-reduce:transition-none",
+            "transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none",
             showContent && contentVisible
               ? "translate-y-0 scale-100 opacity-100"
-              : "pointer-events-none translate-y-2 scale-[0.98] opacity-0",
+              : "pointer-events-none translate-y-3 scale-[0.985] opacity-0",
           )}
           aria-hidden={!contentVisible}
         >
@@ -589,10 +630,10 @@ const handleShare = async () => {
             "sm:flex-row sm:gap-5 sm:pb-5 sm:pt-3",
             // Desktop: unchanged — absolute bottom bar
             "md:absolute md:inset-x-0 md:bottom-8 md:mt-0 md:gap-7 md:pb-0 md:pt-0",
-            "transition-[opacity,transform] duration-300 ease-in-out motion-reduce:transition-none",
+            "transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none",
             showContent && contentVisible
               ? "translate-y-0 opacity-100"
-              : "pointer-events-none translate-y-2 opacity-0",
+              : "pointer-events-none translate-y-3 opacity-0",
           )}
         >
           <button
