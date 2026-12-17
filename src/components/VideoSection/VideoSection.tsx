@@ -46,14 +46,14 @@ export function VideoSection() {
         >
           <p
             className={cn(
-              "inline-flex items-center justify-center text-[13px] font-medium text-gold md:text-[20px]",
+              "hidden items-center justify-center text-[13px] font-medium text-gold md:inline-flex md:text-[20px]",
               "rounded-full bg-[rgba(221,160,110,0.12)] px-3.5 py-1.5",
               "md:border-0 md:bg-transparent md:px-0 md:py-0",
             )}
           >
             {videoCopy.badge}
           </p>
-          <h2 className="mt-4 text-[28px] leading-normal font-bold text-text-primary md:mt-5 md:text-[38px]">
+          <h2 className="text-[28px] leading-normal font-bold text-text-primary md:mt-5 md:text-[38px]">
             {videoCopy.title}
           </h2>
           <p className="mt-4 text-[15px] leading-[1.9] text-text-secondary md:mt-5 md:text-[17px]">
@@ -63,7 +63,7 @@ export function VideoSection() {
 
         {/* Video card — 9:16 portrait; physical left on desktop */}
         <div className="order-2 flex justify-center lg:order-1 lg:justify-start">
-          <div className="relative w-[min(100%,220px)] overflow-hidden rounded-md border border-border bg-surface sm:w-65 md:w-75 md:rounded-[24px] lg:w-[320px]">
+          <div className="relative w-full overflow-hidden rounded-md border border-border bg-surface md:w-80 md:rounded-[24px] lg:w-[340px]">
             <div className="relative aspect-9/16 bg-linear-to-br from-surface-raised to-bg-secondary">
               <video
                 ref={videoRef}
