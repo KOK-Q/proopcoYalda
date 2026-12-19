@@ -127,7 +127,7 @@ export function FortuneSection() {
               <button
                 type="button"
                 onClick={() => draw(fortune?.id)}
-                className={cn(btnPrimary, btnFortune, "mt-6 md:mt-7")}
+                className={cn(btnPrimary, btnFortune, "mt-6 cursor-pointer md:mt-7")}
               >
                 <SparkleIcon className="size-7" />
                 {fortuneCopy.cta}
