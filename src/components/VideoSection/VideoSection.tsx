@@ -7,23 +7,51 @@ import { cn } from "@/lib/utils";
 
 /** Video section copy — edit these strings. */
 const videoCopy = {
-  badge: "ویدیو یلدا",
-  title: "پیام ویژه پراپکو برای شب چله",
+  badge: "به رسم یلدا",
+  title: " بلندترین شب، بهانه‌ای برای نزدیک‌تر شدن",
   description:
-    "چند دقیقه با ما همراه باشید؛ از حال‌وهوای یلدا تا نگاهی کوتاه به آنچه در پراپکو می‌سازیم.",
-  playLabel: "پخش ویدیو",
+    "به پاسداشت آیین کهن یلدا، شنونده پیام مهر و شادباش بنیان‌گذاران خانواده بزرگ اسپرلوس قصر آریا و پراپکو باشید.",
 };
 
-const videoSrc = "/video_2026-12-16_18-27-27.mp4";
+const videos = [
+  {
+    id: "message",
+    src: "/video_2026-12-16_18-27-27.mp4",
+    poster: "/yalda-message-poster.jpg",
+    title: "یلدا به روایت پراپکو",
+    caption: "پیام یلدایی بنیان‌گذار پراپکو",
+    playLabel: "پخش پیام ویژه",
+  },
+  {
+    id: "gathering",
+    src: "/yalda-gathering.mp4",
+    poster: "/yalda-gathering-poster.jpg",
+    title: "یلدا در کنار خانواده اسپرلوس",
+    caption: "پیام یلدایی بنیان‌گذاران اسپرلوس قصر آریا",
+    playLabel: "پخش دورهمی یلدا",
+  },
+] as const;
+
+type VideoId = (typeof videos)[number]["id"];
 
 export function VideoSection() {
-  const [playing, setPlaying] = useState(false);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [started, setStarted] = useState<Partial<Record<VideoId, boolean>>>({});
+  const videoRefs = useRef<Partial<Record<VideoId, HTMLVideoElement | null>>>(
+    {},
+  );
 
-  const handlePlay = () => {
-    const el = videoRef.current;
+  const pauseOthers = (id: VideoId) => {
+    for (const video of videos) {
+      if (video.id === id) continue;
+      videoRefs.current[video.id]?.pause();
+    }
+  };
+
+  const handlePlay = (id: VideoId) => {
+    const el = videoRefs.current[id];
     if (!el) return;
-    setPlaying(true);
+    pauseOthers(id);
+    setStarted((current) => ({ ...current, [id]: true }));
     void el.play().catch(() => {
       /* autoplay policies — native controls remain */
     });
@@ -31,23 +59,11 @@ export function VideoSection() {
 
   return (
     <section id="yalda-video" className="scroll-mt-24 py-8 md:py-10 lg:py-12">
-      {/* dir=ltr so desktop columns are physical left/right (video | text) */}
-      <div
-        dir="ltr"
-        className={cn(
-          containerYalda,
-          "grid items-center gap-6 md:gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-16",
-        )}
-      >
-        {/* Text — above video on mobile; physical right on desktop */}
-        <div
-          dir="rtl"
-          className="order-1 px-1 text-center lg:order-2 lg:px-0 lg:text-start"
-        >
+      <div className={cn(containerYalda, "flex flex-col items-center")}>
+        <div className="max-w-2xl px-1 text-center">
           <p
             className={cn(
               "hidden items-center justify-center text-[13px] font-medium text-gold md:inline-flex md:text-[20px]",
-              "rounded-full bg-[rgba(221,160,110,0.12)] px-3.5 py-1.5",
               "md:border-0 md:bg-transparent md:px-0 md:py-0",
             )}
           >
@@ -56,41 +72,76 @@ export function VideoSection() {
           <h2 className="text-[28px] leading-normal font-bold text-text-primary md:mt-5 md:text-[38px]">
             {videoCopy.title}
           </h2>
-          <p className="mt-4 text-[15px] leading-[1.9] text-text-secondary md:mt-5 md:text-[17px]">
+          <p className="mt-4 text-[15px] leading-[1.9] text-text-secondary md:mt-5 md:text-[17px] md:w-150">
             {videoCopy.description}
           </p>
         </div>
 
-        {/* Video card — 9:16 portrait; physical left on desktop */}
-        <div className="order-2 flex justify-center lg:order-1 lg:justify-start">
-          <div className="relative w-full overflow-hidden rounded-md border border-border bg-surface md:w-80 md:rounded-[24px] lg:w-[340px]">
-            <div className="relative aspect-9/16 bg-linear-to-br from-surface-raised to-bg-secondary">
-              <video
-                ref={videoRef}
-                src={videoSrc}
-                className="absolute inset-0 size-full object-cover"
-                playsInline
-                controls={playing}
-                preload="metadata"
-                onPlay={() => setPlaying(true)}
-                onEnded={() => {
-                  setPlaying(false);
-                  if (videoRef.current) videoRef.current.currentTime = 0;
-                }}
-              />
+        <div
+          className={cn(
+            "mt-7 grid w-full grid-cols-1 gap-8",
+            "md:mt-10 md:max-w-190 md:grid-cols-2 md:gap-8",
+            "lg:max-w-210 lg:gap-12",
+          )}
+        >
+          {videos.map((video) => {
+            const isStarted = Boolean(started[video.id]);
 
-              {!playing && (
-                <button
-                  type="button"
-                  onClick={handlePlay}
-                  aria-label={videoCopy.playLabel}
-                  className="absolute inset-0 z-10 flex items-center justify-center transition-opacity duration-250 hover:opacity-95"
-                >
-                  <VideoPlayIcon className="size-18 md:size-20" />
-                </button>
-              )}
-            </div>
-          </div>
+            return (
+              <figure key={video.id} className="flex flex-col items-center">
+                <div className="relative w-full overflow-hidden rounded-md border border-border bg-surface md:rounded-[24px]">
+                  <div className="relative aspect-9/16 bg-linear-to-br from-surface-raised to-bg-secondary">
+                    <video
+                      ref={(el) => {
+                        videoRefs.current[video.id] = el;
+                      }}
+                      src={video.src}
+                      poster={video.poster}
+                      className="absolute inset-0 size-full object-cover"
+                      playsInline
+                      controls={isStarted}
+                      preload="metadata"
+                      onPlay={() => {
+                        pauseOthers(video.id);
+                        setStarted((current) => ({
+                          ...current,
+                          [video.id]: true,
+                        }));
+                      }}
+                      onEnded={() => {
+                        setStarted((current) => ({
+                          ...current,
+                          [video.id]: false,
+                        }));
+                        const el = videoRefs.current[video.id];
+                        if (el) el.currentTime = 0;
+                      }}
+                    />
+
+                    {!isStarted && (
+                      <button
+                        type="button"
+                        onClick={() => handlePlay(video.id)}
+                        aria-label={video.playLabel}
+                        className="absolute inset-0 z-10 flex cursor-pointer items-center justify-center transition-opacity duration-250 hover:opacity-95 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-gold"
+                      >
+                        <VideoPlayIcon className="size-18 md:size-20" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <figcaption className="mt-4 text-center">
+                  <p className="text-[18px] font-bold text-text-primary md:text-[20px]">
+                    {video.title}
+                  </p>
+                  <p className="mt-1 text-[14px] leading-[1.8] text-text-secondary md:text-[15px]">
+                    {video.caption}
+                  </p>
+                </figcaption>
+              </figure>
+            );
+          })}
         </div>
       </div>
     </section>
