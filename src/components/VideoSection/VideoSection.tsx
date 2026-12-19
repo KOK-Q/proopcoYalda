@@ -88,7 +88,13 @@ export function VideoSection() {
             const isStarted = Boolean(started[video.id]);
 
             return (
-              <figure key={video.id} className="flex flex-col items-center">
+              <figure
+                key={video.id}
+                className={cn(
+                  "flex flex-col items-center",
+                  video.id === "message" ? "order-2 md:order-1" : "order-1 md:order-2",
+                )}
+              >
                 <div className="relative w-full overflow-hidden rounded-md border border-border bg-surface md:rounded-[24px]">
                   <div className="relative aspect-9/16 bg-linear-to-br from-surface-raised to-bg-secondary">
                     <video
