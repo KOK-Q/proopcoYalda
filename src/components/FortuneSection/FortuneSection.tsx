@@ -54,8 +54,16 @@ export function FortuneSection() {
 
   // Warm fortune art so redraw / first open aren't blocked on decode
   useEffect(() => {
+    const closedBook = new window.Image();
+    closedBook.src = "/divan-hafez.png";
+    const openingCover = new window.Image();
+    openingCover.src = "/divan-hafez-cover.png";
     const book = new window.Image();
     book.src = "/open-divan-hafez.png";
+    const pageFront = new window.Image();
+    pageFront.src = "/divan-page-front.png";
+    const pageBack = new window.Image();
+    pageBack.src = "/divan-page-back.png";
     const scroll = new window.Image();
     scroll.src = "/fortune-scroll-v4.png";
   }, []);

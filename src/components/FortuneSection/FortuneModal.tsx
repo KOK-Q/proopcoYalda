@@ -1,12 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { createPortal } from "react-dom";
 import { BookOpen, Share2, X, RefreshCcw } from "lucide-react";
 import { StarOrnament } from "@/components/StarOrnament";
 import type { Fortune } from "@/lib/fortunes";
 import { btnFortune, btnPrimary, btnSecondary } from "@/lib/ui";
 import { cn } from "@/lib/utils";
+import { FortuneFlipBook } from "@/components/FortuneSection/FortuneFlipBook";
+import { OpenFortuneBook } from "@/components/FortuneSection/OpenFortuneBook";
 import { FortuneShareSheet } from "@/components/FortuneSection/FortuneShareSheet";
 import {
   downloadFortunePoster,
@@ -59,9 +66,6 @@ const modalCopy = {
   linkCopied: "لینک کپی شد",
   downloadFailed: "ساخت پوستر نشد",
 };
-
-const poemLineClass =
-  "w-full min-w-0 max-w-full text-center break-words text-[#3a2418] [overflow-wrap:anywhere] text-[length:clamp(1.35rem,10cqi,1.95rem)] leading-[1.28] md:text-[length:clamp(1.6rem,7cqi,2.35rem)] md:leading-[1.5]";
 
 /** Soft gold sparkles orbiting the redraw star. */
 const REDRAW_SPARKLES = [
@@ -126,101 +130,24 @@ function RedrawStarBurst() {
   );
 }
 
-function OpenFortuneBook({ fortune }: { fortune: Fortune }) {
-  const isMobile = useIsMobileLayout();
-  const mid = Math.ceil(fortune.verses.length / 2);
-  const rightPage = fortune.verses.slice(0, mid);
-  const leftPage = fortune.verses.slice(mid);
-
-  return (
-    <div className="@container relative mx-auto w-full">
-      {isMobile ? (
-        <img
-          key="fortune-scroll"
-          src="/fortune-scroll-v4.png"
-          alt="طومار فال"
-          width={819}
-          height={545}
-          className="h-[clamp(320px,90vw,480px)] w-full object-fill drop-shadow-[0_24px_24px_rgba(0,0,0,0.48)]"
-          decoding="async"
-          fetchPriority="high"
-        />
-      ) : (
-        <img
-          key="fortune-book"
-          src="/open-divan-hafez.png"
-          alt="دیوان حافظ باز"
-          width={1024}
-          height={682}
-          className="h-auto w-full object-contain drop-shadow-[0_24px_24px_rgba(0,0,0,0.48)]"
-          decoding="async"
-          fetchPriority="high"
-        />
-      )}
-
-      {/* Poem overlays — Iran Nastaliq */}
-      <div
-        dir="ltr"
-        className="poem-nastaliq pointer-events-none absolute inset-0 overflow-hidden"
-        aria-hidden="true"
-      >
-        {isMobile ? (
-          <div className="absolute inset-[14%_12%_20%_12%] flex min-h-0 flex-col items-center justify-center gap-[0.14em] overflow-hidden px-2">
-            {fortune.verses.map((line, index) => (
-              <p key={`${fortune.id}-m-${index}`} className={poemLineClass}>
-                {line}
-              </p>
-            ))}
-          </div>
-        ) : (
-          <>
-            <div
-              className={cn(
-                "absolute top-[12%] right-[17%] bottom-[23%] left-[51%]",
-                "flex min-h-0 flex-col items-center justify-center gap-[0.2em] overflow-hidden",
-              )}
-            >
-              {rightPage.map((line, index) => (
-                <p key={`${fortune.id}-r-${index}`} className={poemLineClass}>
-                  {line}
-                </p>
-              ))}
-            </div>
-            <div
-              className={cn(
-                "absolute top-[12%] right-[51%] bottom-[23%] left-[17%]",
-                "flex min-h-0 flex-col items-center justify-center gap-[0.2em] overflow-hidden",
-              )}
-            >
-              {leftPage.map((line, index) => (
-                <p key={`${fortune.id}-l-${index}`} className={poemLineClass}>
-                  {line}
-                </p>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-
-      {/* Screen-reader poem */}
-      <p className="sr-only">{fortune.verses.join(" ")}</p>
-    </div>
-  );
-}
-
 /**
- * Open reveal: spinning star → crossfade (star out + fortune in) → idle
- * Redraw: content out → spinning star → crossfade → idle (exactly 2s)
+ * Desktop open: opening Hafez book → crossfade → idle
+ * Mobile open: spinning star → crossfade → idle
+ * Desktop redraw: content out → opening book → crossfade → idle
+ * Mobile redraw: content out → spinning star → crossfade → idle (exactly 2s)
  */
-type RedrawPhase = "idle" | "content-out" | "star" | "crossfade";
+type RedrawPhase = "idle" | "content-out" | "book" | "settle" | "crossfade";
 
 const OPEN_STAR_HOLD_MS = 980;
+const OPEN_BOOK_HOLD_MS = 1960;
 const OPEN_CROSSFADE_MS = 480;
 
 const REDRAW_CONTENT_OUT_MS = 280;
 const REDRAW_STAR_HOLD_MS = 1320;
+const REDRAW_BOOK_HOLD_MS = 1960;
 const REDRAW_CROSSFADE_MS = 400;
-/** redraw: 280 + 1320 + 400 = 2000ms */
+const DESKTOP_BOOK_SAFETY_MS = 9000;
+/** mobile redraw: 280 + 1320 + 400 = 2000ms */
 
 export function FortuneModal({
   fortune,
@@ -234,17 +161,31 @@ export function FortuneModal({
   const [preparedShare, setPreparedShare] = useState<
     (PreparedFortuneShare & { fortuneId: number }) | null
   >(null);
-  // Start behind the star veil so the first paint never flashes the fortune.
-  const [phase, setPhase] = useState<RedrawPhase>("star");
+  // Start behind the book veil so the first paint never flashes the fortune.
+  const [phase, setPhase] = useState<RedrawPhase>("book");
   // Bumps only when an animated open reveal should run (not on reduce-motion).
   const [revealGen, setRevealGen] = useState(0);
   // false so the first `open` still counts as a transition into the reveal.
   const [wasOpen, setWasOpen] = useState(false);
   const timersRef = useRef<number[]>([]);
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const openBookImgRef = useRef<HTMLImageElement | null>(null);
   const onCloseRef = useRef(onClose);
   const onRedrawRef = useRef(onRedraw);
+  const bookSettledRef = useRef(false);
   const isClient = useIsClient();
+  const isMobile = useIsMobileLayout();
+  const openHoldMs = isMobile ? OPEN_STAR_HOLD_MS : OPEN_BOOK_HOLD_MS;
+  const redrawHoldMs = isMobile ? REDRAW_STAR_HOLD_MS : REDRAW_BOOK_HOLD_MS;
+
+  const beginCrossfade = (crossfadeMs: number) => {
+    if (bookSettledRef.current) return;
+    bookSettledRef.current = true;
+    setPhase("crossfade");
+    queueTimeout(() => {
+      setPhase("idle");
+    }, crossfadeMs);
+  };
 
   const clearRedrawTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -261,7 +202,7 @@ export function FortuneModal({
   if (open !== wasOpen) {
     setWasOpen(open);
     if (!open) {
-      setPhase("star");
+      setPhase("book");
     } else {
       const reduceMotion =
         typeof window !== "undefined" &&
@@ -269,7 +210,7 @@ export function FortuneModal({
       if (reduceMotion) {
         setPhase("idle");
       } else {
-        setPhase("star");
+        setPhase("book");
         setRevealGen((gen) => gen + 1);
       }
     }
@@ -284,7 +225,8 @@ export function FortuneModal({
 
   const handleClose = () => {
     clearRedrawTimers();
-    setPhase("star");
+    bookSettledRef.current = false;
+    setPhase("book");
     onCloseRef.current();
   };
 
@@ -295,7 +237,8 @@ export function FortuneModal({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         clearRedrawTimers();
-        setPhase("star");
+        bookSettledRef.current = false;
+        setPhase("book");
         onCloseRef.current();
       }
     };
@@ -314,18 +257,22 @@ export function FortuneModal({
       return;
     }
 
+    bookSettledRef.current = false;
     clearRedrawTimers();
-    queueTimeout(() => {
-      setPhase("crossfade");
+    if (isMobile) {
       queueTimeout(() => {
-        setPhase("idle");
-      }, OPEN_CROSSFADE_MS);
-    }, OPEN_STAR_HOLD_MS);
+        beginCrossfade(OPEN_CROSSFADE_MS);
+      }, openHoldMs);
+    } else {
+      queueTimeout(() => {
+        beginCrossfade(OPEN_CROSSFADE_MS);
+      }, DESKTOP_BOOK_SAFETY_MS);
+    }
 
     return () => clearRedrawTimers();
-  }, [open, revealGen]);
+  }, [open, revealGen, openHoldMs, isMobile]);
 
-  // Keep the loading veil centered — no scroll under the star on mobile.
+  // Keep the loading veil centered — no scroll under the loader on mobile.
   useEffect(() => {
     if (phase === "idle") return;
     const panel = panelRef.current;
@@ -385,10 +332,16 @@ export function FortuneModal({
       : null;
   const shareReady = readyShare !== null;
   const showContent =
-    phase === "idle" || phase === "content-out" || phase === "crossfade";
+    phase === "idle" ||
+    phase === "content-out" ||
+    phase === "settle" ||
+    phase === "crossfade" ||
+    (!isMobile && phase === "book");
   const contentVisible = phase === "idle" || phase === "crossfade";
-  const showStar = phase === "star" || phase === "crossfade";
-  const starVisible = phase === "star";
+  const showBook =
+    phase === "book" || phase === "settle" || phase === "crossfade";
+  const bookVisible = phase === "book" || phase === "settle";
+  const desktopBookLayout = !isMobile && (phase === "book" || phase === "settle");
 
   
 const handleShare = async () => {
@@ -468,16 +421,18 @@ const handleShare = async () => {
 
     queueTimeout(() => {
       onRedrawRef.current();
-      setPhase("star");
+      bookSettledRef.current = false;
+      setPhase("book");
 
-      queueTimeout(() => {
-        // Crossfade: new fortune fades in while the star veil fades out
-        setPhase("crossfade");
-
+      if (isMobile) {
         queueTimeout(() => {
-          setPhase("idle");
-        }, REDRAW_CROSSFADE_MS);
-      }, REDRAW_STAR_HOLD_MS);
+          beginCrossfade(REDRAW_CROSSFADE_MS);
+        }, redrawHoldMs);
+      } else {
+        queueTimeout(() => {
+          beginCrossfade(REDRAW_CROSSFADE_MS);
+        }, DESKTOP_BOOK_SAFETY_MS);
+      }
     }, REDRAW_CONTENT_OUT_MS);
   };
 
@@ -496,7 +451,7 @@ const handleShare = async () => {
       <div
         className={cn(
           "relative flex max-h-[calc(100dvh-24px)] w-[calc(100vw-24px)] flex-col overflow-x-hidden",
-          // Lock scroll while the redraw star is showing (especially on mobile)
+          // Lock scroll while the opening book is showing (especially on mobile)
           isRedrawing
             ? "overflow-y-hidden overscroll-none"
             : "overflow-y-auto overscroll-contain",
@@ -519,15 +474,15 @@ const handleShare = async () => {
           <X className="size-5 md:size-6" />
         </button>
 
-        {/* Full-card shadow veil + centered spinning star while redrawing */}
+        {/* Full-card shadow veil + loader while drawing */}
         <div
-          aria-hidden={!showStar}
+          aria-hidden={!showBook}
           className={cn(
-            "pointer-events-none absolute inset-0 z-30 overflow-hidden rounded-[inherit]",
+            "pointer-events-none absolute inset-0 z-30 overflow-visible rounded-[inherit]",
             "transition-opacity duration-500 ease-out motion-reduce:transition-none",
-            showStar && starVisible
+            showBook && bookVisible
               ? "opacity-100"
-              : showStar
+              : showBook
                 ? "opacity-0"
                 : "opacity-0",
           )}
@@ -551,8 +506,20 @@ const handleShare = async () => {
             aria-hidden="true"
           />
 
-          <div className="absolute inset-0 flex items-center justify-center">
-            {showStar && <RedrawStarBurst />}
+          <div className="absolute inset-0 flex items-center justify-center perspective-[1600px]">
+            {showBook &&
+              (isMobile ? (
+                <RedrawStarBurst />
+              ) : (
+                <FortuneFlipBook
+                  key={`${revealGen}-${fortune.id}`}
+                  fortune={fortune}
+                  settleTargetRef={openBookImgRef}
+                  onSettled={() => {
+                    beginCrossfade(OPEN_CROSSFADE_MS);
+                  }}
+                />
+              ))}
           </div>
         </div>
 
@@ -565,7 +532,9 @@ const handleShare = async () => {
             "transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none",
             showContent && contentVisible
               ? "translate-y-0 scale-100 opacity-100"
-              : "pointer-events-none translate-y-3 scale-[0.985] opacity-0",
+              : desktopBookLayout
+                ? "pointer-events-none translate-y-0 scale-100 opacity-0"
+                : "pointer-events-none translate-y-3 scale-[0.985] opacity-0",
           )}
           aria-hidden={!contentVisible}
         >
@@ -594,7 +563,11 @@ const handleShare = async () => {
               contentVisible && "max-md:scale-[1.08]",
             )}
           >
-            <OpenFortuneBook fortune={fortune} />
+            <OpenFortuneBook
+              fortune={fortune}
+              bookRef={openBookImgRef}
+              isMobile={isMobile}
+            />
           </div>
 
           {/* Mobile: interpretation last. Desktop: same row as book. */}
