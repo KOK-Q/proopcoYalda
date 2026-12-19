@@ -97,7 +97,7 @@ export function VideoSection() {
                       }}
                       src={video.src}
                       poster={video.poster}
-                      className="absolute inset-0 size-full object-cover"
+                      className="yalda-video absolute inset-0 size-full object-cover"
                       playsInline
                       controls={isStarted}
                       preload="metadata"

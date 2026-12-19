@@ -307,6 +307,65 @@
   box-shadow: 0 0 8px rgba(221, 160, 110, 0.35);
 }
 
+/* Video play mark — pulse rings around each icon */
+@keyframes video-play-ring {
+  0% {
+    transform: scale(0.78);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+@keyframes video-play-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+.video-play-icon__ring {
+  pointer-events: none;
+  position: absolute;
+  inset: 6%;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(232, 184, 140, 0.78);
+  animation: video-play-ring 1.8s ease-out infinite;
+}
+
+.video-play-icon__ring--delay {
+  animation-delay: 0.9s;
+}
+
+.video-play-icon__mark {
+  animation: video-play-pulse 1.8s ease-in-out infinite;
+}
+
+/* Keep portrait 9:16 when a Yalda video goes fullscreen */
+.yalda-video:fullscreen,
+.yalda-video:-webkit-full-screen {
+  position: fixed !important;
+  inset: 0 !important;
+  width: min(100vw, calc(100dvh * 9 / 16)) !important;
+  height: min(100dvh, calc(100vw * 16 / 9)) !important;
+  max-width: 100vw !important;
+  max-height: 100dvh !important;
+  margin: auto !important;
+  aspect-ratio: 9 / 16;
+  object-fit: contain !important;
+  background: #000 !important;
+}
+
+.yalda-video:fullscreen::backdrop,
+.yalda-video:-webkit-full-screen::backdrop {
+  background: #000;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -314,7 +373,9 @@
 
   .fortune-star-spin,
   .fortune-sparkle-wrap,
-  .fortune-sparkle {
+  .fortune-sparkle,
+  .video-play-icon__ring,
+  .video-play-icon__mark {
     animation: none;
   }
 
