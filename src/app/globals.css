@@ -307,31 +307,6 @@
   box-shadow: 0 0 8px rgba(221, 160, 110, 0.35);
 }
 
-/* Video — ring pulse around play mark */
-@keyframes video-play-ring {
-  0% {
-    transform: scale(0.72);
-    opacity: 0.85;
-  }
-  100% {
-    transform: scale(1.35);
-    opacity: 0;
-  }
-}
-
-.video-play-icon__ring {
-  pointer-events: none;
-  position: absolute;
-  inset: 8%;
-  border-radius: 9999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.7);
-  animation: video-play-ring 1.8s ease-out infinite;
-}
-
-.video-play-icon__ring--delay {
-  animation-delay: 0.9s;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -339,8 +314,7 @@
 
   .fortune-star-spin,
   .fortune-sparkle-wrap,
-  .fortune-sparkle,
-  .video-play-icon__ring {
+  .fortune-sparkle {
     animation: none;
   }
 

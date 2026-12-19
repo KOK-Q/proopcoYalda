@@ -17,7 +17,7 @@ const videos = [
   {
     id: "message",
     src: "/video_2026-12-16_18-27-27.mp4",
-    poster: "/yalda-message-poster.jpg",
+    poster: "/yalda-proopco-poster.jpg",
     title: "یلدا به روایت پراپکو",
     caption: "پیام یلدایی بنیان‌گذار پراپکو",
     playLabel: "پخش پیام ویژه",
@@ -125,7 +125,7 @@ export function VideoSection() {
                         aria-label={video.playLabel}
                         className="absolute inset-0 z-10 flex cursor-pointer items-center justify-center transition-opacity duration-250 hover:opacity-95 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-gold"
                       >
-                        <VideoPlayIcon className="size-18 md:size-20" />
+                        <VideoPlayIcon />
                       </button>
                     )}
                   </div>
