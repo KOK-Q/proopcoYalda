@@ -44,7 +44,7 @@ export function OpenFortuneBook({
           alt="طومار فال"
           width={819}
           height={545}
-          className="h-[clamp(320px,90vw,480px)] w-full object-fill drop-shadow-[0_24px_24px_rgba(0,0,0,0.48)]"
+          className="h-[clamp(300px,94vw,480px)] w-full object-fill drop-shadow-[0_24px_24px_rgba(0,0,0,0.48)]"
           decoding="async"
           fetchPriority="high"
         />
@@ -69,7 +69,7 @@ export function OpenFortuneBook({
         aria-hidden="true"
       >
         {isMobile ? (
-          <div className="absolute inset-[14%_12%_20%_12%] flex min-h-0 flex-col items-center justify-center gap-[0.14em] overflow-hidden px-2">
+          <div className="absolute inset-[10.44%_15.95%_19.91%_12.94%] flex min-h-0 translate-y-[14px] rotate-[-4.8deg] flex-col items-center justify-center gap-[0.14em] overflow-hidden px-2">
             {fortune.verses.map((line, index) => (
               <p key={`${fortune.id}-m-${index}`} className={poemLineClass}>
                 {line}
