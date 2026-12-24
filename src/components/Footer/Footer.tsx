@@ -85,9 +85,9 @@ export function Footer() {
             <Image
               src="/logo-type.svg"
               alt="PROOP.CO"
-              width={160}
-              height={36}
-              className="h-auto w-35 md:w-40"
+              width={208}
+              height={49}
+              className="h-auto w-44 md:w-52"
             />
           </a>
           <p className="text-[12px] leading-[1.7] text-text-secondary">

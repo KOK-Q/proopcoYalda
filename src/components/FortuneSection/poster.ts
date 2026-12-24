@@ -214,7 +214,7 @@ export async function renderFortunePoster(fortune: Fortune): Promise<Blob> {
 
   await Promise.all([
     document.fonts.load(`800 56px ${uiFamily}`, "فال شما در شب یلدا"),
-    document.fonts.load(`400 80px ${poemFamily}`, fortune.verses[0] ?? "حافظ"),
+    document.fonts.load(`400 104px ${poemFamily}`, fortune.verses[0] ?? "حافظ"),
     document.fonts.load(`400 34px ${uiFamily}`, fortune.interpretation),
   ]).catch(() => {});
 
@@ -277,30 +277,30 @@ export async function renderFortunePoster(fortune: Fortune): Promise<Blob> {
   ctx.fillText("فال شما در شب یلدا", W / 2, 420);
 
   // Custom framed poem — only this text is enlarged
-  const frame = { x: 90, y: 460, w: W - 180, h: 720 };
+  const frame = { x: 90, y: 448, w: W - 180, h: 800 };
   drawPoemFrame(ctx, frame.x, frame.y, frame.w, frame.h);
 
-  const poemPadX = 64;
-  const poemPadTop = 72;
-  const poemPadBot = 64;
+  const poemPadX = 56;
+  const poemPadTop = 56;
+  const poemPadBot = 52;
   const poemMax = frame.w - poemPadX * 2;
   const poemAreaH = frame.h - poemPadTop - poemPadBot;
 
-  let poemSize = 80;
+  let poemSize = 104;
   do {
     ctx.font = `400 ${poemSize}px ${poemFamily}`;
     const widest = Math.max(
       ...fortune.verses.map((v) => ctx.measureText(v).width),
       0,
     );
-    const blockH = fortune.verses.length * poemSize * 1.48;
-    if ((widest <= poemMax && blockH <= poemAreaH) || poemSize <= 52) break;
+    const blockH = fortune.verses.length * poemSize * 1.5;
+    if ((widest <= poemMax && blockH <= poemAreaH) || poemSize <= 80) break;
     poemSize -= 2;
-  } while (poemSize > 52);
+  } while (poemSize > 80);
 
   ctx.fillStyle = "#f2eee9";
   ctx.font = `400 ${poemSize}px ${poemFamily}`;
-  const poemLineH = poemSize * 1.48;
+  const poemLineH = poemSize * 1.5;
   const poemBlockH = fortune.verses.length * poemLineH;
   const poemStartY =
     frame.y + poemPadTop + (poemAreaH - poemBlockH) / 2 + poemSize * 0.85;
